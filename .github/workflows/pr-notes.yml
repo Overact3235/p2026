@@ -2,12 +2,14 @@ name: Pull Request Notes
 # Fills the generated summary section of a PR body from its commits.
 # Adapted from htpc-2026 `.github/workflows/pr-notes.yml`.
 #
-# pull_request_target runs the workflow and script from the base branch, never the PR's code,
-# so it is safe for PRs from forks. It also means changes to this workflow take effect only
-# after they merge.
+# Uses `pull_request`, not `pull_request_target`. Since 2026-12-02 GitHub blocks
+# `pull_request_target` on public repositories unless an Actions policy allows it.
+# On PRs from this repo's own branches the GITHUB_TOKEN keeps the write permission below,
+# so the summary is filled in. PRs from forks get a read-only token, so the job is skipped
+# for them and their description is left alone.
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - reopened
@@ -22,10 +24,12 @@ permissions:
 jobs:
   update-pr-notes:
     name: Update PR Notes
+    # Fork PRs get a read-only token and could not edit the description anyway.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout base branch
+      - name: Checkout
         uses: actions/checkout@v6
 
       - name: Setup Node.js
