@@ -77,6 +77,8 @@ Then download a Blender version and the three standard scenes:
 ./benchmark-launcher-cli scenes download --blender-version 5.2.0 monster junkshop classroom
 ```
 
+My results below use Blender 5.2.0. `blender list` shows which other versions the launcher offers. Scores from different Blender versions aren't comparable, so pick one version and keep it for every run you want to compare.
+
 ## Step 3: Run everything five times
 
 Save this as `~/bench/bench.sh`. It runs each benchmark five times back to back, keeps one log per run, and writes a summary:
