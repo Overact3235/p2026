@@ -78,16 +78,17 @@ function categorizeCommit(parsed) {
   if (parsed.type === 'deps') return 'dependencies';
   if (parsed.type === 'style') return 'design';
 
-  if (/\b(css|theme|light ?mode|dark ?mode|layout|ui|ux|font|fonts|nav|contrast|toggle)\b/.test(subject)) {
-    return 'design';
-  }
-
-  if (/\b(blog|post|posts|article|project page|projects|content|timeline)\b/.test(subject)) {
+  if (/\b(post|posts|article|project page|projects|content|timeline)\b/.test(subject)) {
     return 'content';
   }
 
-  if (/\b(bump|upgrade|dependency|dependencies|lockfile)\b/.test(subject)) {
+  // A version bump ("update X to 7.5.2") is a dependency change, even when it names fonts or CSS.
+  if (/\b(bump|upgrade|dependency|dependencies|lockfile)\b/.test(subject) || /\bto v?\d+\.\d+/.test(subject)) {
     return 'dependencies';
+  }
+
+  if (/\b(css|theme|light ?mode|dark ?mode|layout|ui|ux|font|fonts|nav|contrast|toggle)\b/.test(subject)) {
+    return 'design';
   }
 
   if (/\b(workflow|github actions|semantic-release|deploy|netlify|lighthouse)\b/.test(subject)) {
