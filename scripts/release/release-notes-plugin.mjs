@@ -74,6 +74,16 @@ function fallbackNotes(commit) {
   return extractPrNotes(body);
 }
 
+// Use the PR's generated summary when the PR notes workflow filled it in. If it never ran,
+// the section still holds the template placeholder and no Key Changes, so build the summary
+// from the commit instead and keep any Manual Notes from the PR.
+function prNotesOrFallback(body, commit) {
+  const notes = extractPrNotes(body);
+  if (notes?.keyChanges) return notes;
+  const fallback = fallbackNotes(commit);
+  return { ...fallback, manualNotes: notes?.manualNotes ?? '' };
+}
+
 function formatDate(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }
@@ -122,7 +132,7 @@ export async function buildReleaseNotes(context, { fetchImpl = globalThis.fetch,
       sections.push(renderSection({
         title: pull.title,
         link: `[#${pull.number}](${pull.html_url})`,
-        notes: extractPrNotes(pull.body ?? '') ?? fallbackNotes(commit)
+        notes: prNotesOrFallback(pull.body ?? '', commit)
       }));
     } else {
       const subject = String(commit.message ?? '').split(/\r?\n/, 1)[0];
