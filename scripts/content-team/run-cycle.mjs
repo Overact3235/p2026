@@ -2,6 +2,7 @@
 // Runs one cycle of the content team. See notes/content-team.md.
 //
 //   node scripts/content-team/run-cycle.mjs [--force] [--briefs N]
+//   node scripts/content-team/run-cycle.mjs --recheck <slug>   review a held draft again after editing it
 //
 // Each role is a separate `claude -p` process in its own temporary folder, holding only the files
 // that role may see. No role has both private notes and web access. Agents have no shell, so this
@@ -109,8 +110,7 @@ function commitDraft(slug, text) {
 }
 
 async function produceArticle(slug, context) {
-  const { posts, exportDir } = context;
-  const live = posts.filter((post) => !post.draft);
+  const live = context.posts.filter((post) => !post.draft);
   const postList = live.map((post) => `- /blog/${post.slug} | ${post.title} | ${post.description} | ${post.tags}`).join('\n');
   const today = new Date().toISOString().slice(0, 10);
   const brief = home('briefs', `${slug}.md`);
@@ -134,14 +134,20 @@ async function produceArticle(slug, context) {
     inputs: { 'draft.md': draft, 'brief.md': brief, 'published.md': { text: postList } }, outputs: ['draft.md'],
   }), 'draft.md', draft);
 
+  await reviewAndCommit(slug, context, async (problems) => {
+    keep(await runRole('author', {
+      task: 'draft.md was held by review. Fix every point in review.json by removing or generalizing the text; do not explain what was removed. Edit draft.md in place.',
+      inputs: { ...authorInputs, 'draft.md': draft, 'review.json': { text: JSON.stringify(problems, null, 2) } }, outputs: ['draft.md'],
+    }), 'draft.md', draft);
+  });
+}
+
+// Scans and reviews a draft, and commits it only if both pass. `fix` gets one chance to repair it.
+async function reviewAndCommit(slug, { posts, exportDir }, fix) {
+  const draft = home('drafts', `${slug}.md`);
   let problems = [];
-  for (let round = 1; round <= 2; round += 1) {
-    if (round === 2) {
-      keep(await runRole('author', {
-        task: 'draft.md was held by review. Fix every point in review.json by removing or generalizing the text; do not explain what was removed. Edit draft.md in place.',
-        inputs: { ...authorInputs, 'draft.md': draft, 'review.json': { text: JSON.stringify(problems, null, 2) } }, outputs: ['draft.md'],
-      }), 'draft.md', draft);
-    }
+  for (let round = 1; round <= (fix ? 2 : 1); round += 1) {
+    if (round === 2) await fix(problems);
     const text = read(draft);
     const badHeader = checkFrontmatter(text);
     problems = scan(slug, text).map((f) => `line ${f.line}: remove "${f.match}"`);
@@ -150,13 +156,14 @@ async function produceArticle(slug, context) {
 
     const workspace = await runRole('privacy-reviewer', {
       isPrivate: true,
-      task: 'Review draft.md against guardrails.md, the private notes in export/ and the published posts in published/. direction.md is the owner\'s own statement and counts as support for claims. Write verdict.json: {"verdict": "pass" or "fail", "summary": "one sentence", "findings": ["..."]}.',
-      inputs: { 'draft.md': draft, 'guardrails.md': home('guardrails.md'), 'direction.md': home('direction.md'), export: exportDir,
-        ...Object.fromEntries(live.map((post) => [`published/${post.slug}.md`, { text: post.text }])) },
+      task: 'Review draft.md against guardrails.md, the private notes in export/ and the published posts in published/. direction.md is the owner\'s own statement, and content-team.md is the public description of the agents that draft this site; both count as support for claims. Write verdict.json: {"verdict": "pass" or "fail", "summary": "one sentence", "findings": ["..."]}.',
+      inputs: { 'draft.md': draft, 'guardrails.md': home('guardrails.md'), 'direction.md': home('direction.md'), 'content-team.md': join(repo, 'notes/content-team.md'), export: exportDir,
+        ...Object.fromEntries(posts.filter((post) => !post.draft).map((post) => [`published/${post.slug}.md`, { text: post.text }])) },
       outputs: ['verdict.json'],
     });
-    const verdict = JSON.parse(read(join(workspace, 'verdict.json')));
-    keep(workspace, 'verdict.json', home('reviews', `${slug}.json`));
+    cpSync(join(workspace, 'verdict.json'), home('reviews', `${slug}.json`));
+    rmSync(workspace, { recursive: true });
+    const verdict = JSON.parse(read(home('reviews', `${slug}.json`)));
     if (verdict.verdict === 'pass') {
       note(`- **${slug}**: passed in round ${round}, committed to local branch \`${commitDraft(slug, text)}\`. ${verdict.summary}`);
       return;
@@ -166,12 +173,32 @@ async function produceArticle(slug, context) {
   note(`- **${slug}**: held, not committed. ${problems.join(' | ')}`);
 }
 
+// A clean export of selected committed files, so untracked files such as .env can never be read.
+function exportPrivateDocs() {
+  const dir = mkdtempSync(join(tmpdir(), 'p2026-export-'));
+  const archive = execFileSync('git', ['-C', config.privateRepo, 'archive', config.privateRef, '--', ...config.exportPaths], { maxBuffer: 1 << 29 });
+  execFileSync('tar', ['-x', '-C', dir], { input: archive });
+  return dir;
+}
+
 async function main() {
   const state = JSON.parse(read(home('state.json')));
   git(config.privateRepo, 'fetch', '-q', 'origin');
   git(repo, 'fetch', '-q', 'origin');
   const sha = git(config.privateRepo, 'rev-parse', config.privateRef);
   note(`# Content cycle, ${new Date().toISOString()}\n`);
+  const recheck = flag('--recheck') && process.argv[process.argv.indexOf('--recheck') + 1];
+  if (recheck) {
+    if (!SLUG.test(recheck) || !existsSync(home('drafts', `${recheck}.md`))) throw new Error(`no draft called ${recheck}`);
+    if (draftBranches().includes(recheck)) throw new Error(`feature/blog-${recheck} already exists`);
+    writeDenylist(config.privateRepo, config.privateRef);
+    const dir = exportPrivateDocs();
+    try {
+      return await reviewAndCommit(recheck, { posts: publishedPosts(), exportDir: dir });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
   if (state.lastSha === sha && !flag('--force')) return note('No changes in the private repo since the last run. Use --force to run anyway.');
 
   const branches = draftBranches();
@@ -180,11 +207,8 @@ async function main() {
   if (!wanted) note(`${branches.length} draft branches are waiting for review, so this run only updates the roadmap.`);
   note(`Denylist: ${writeDenylist(config.privateRepo, config.privateRef)} entries.`);
 
-  // A clean export of selected committed files, so untracked files such as .env can never be read.
-  const exportDir = mkdtempSync(join(tmpdir(), 'p2026-export-'));
+  const exportDir = exportPrivateDocs();
   try {
-    const archive = execFileSync('git', ['-C', config.privateRepo, 'archive', config.privateRef, '--', ...config.exportPaths], { maxBuffer: 1 << 29 });
-    execFileSync('tar', ['-x', '-C', exportDir], { input: archive });
     const range = state.lastSha ? [`${state.lastSha}..${sha}`] : ['-40', sha];
     const changes = git(config.privateRepo, 'log', '--stat=120', '--no-merges', ...range).slice(0, 60_000);
     const posts = publishedPosts();

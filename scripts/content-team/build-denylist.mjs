@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contentHome } from './privacy-scan.mjs';
 
-const PUBLIC_IP = /^(127\.|0\.|255\.|192\.168\.1\.|1\.1\.1\.1$|1\.0\.0\.1$|8\.8\.|9\.9\.9\.9$|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|172\.1[67]\.0\.[01]$|10\.0\.0\.0$)/;
+const PUBLIC_IP = /^(127\.|0\.|255\.|192\.168\.1\.|1\.1\.1\.1$|1\.0\.0\.1$|8\.8\.|9\.9\.9\.9$|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|172\.1[67]\.0\.[01]$|10\.0\.0\.0$|172\.16\.0\.0$|192\.168\.0\.0$)/;
 const PUBLIC_NAME = /^(p2026\.xyz|www\.p2026\.xyz)$|example/i;
 
 export function buildDenylist(repo, ref) {

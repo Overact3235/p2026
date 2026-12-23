@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 export const contentHome = process.env.P2026_CONTENT_HOME ?? join(homedir(), '.local/share/p2026-content');
 
 // Documentation ranges, loopback, public resolvers and the one LAN range used as a placeholder.
-const SAFE_IP = /^(127\.|0\.0\.0\.0$|255\.|192\.168\.1\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|1\.1\.1\.1$|1\.0\.0\.1$|8\.8\.8\.8$|8\.8\.4\.4$|9\.9\.9\.9$)/;
+const SAFE_IP = /^(127\.|0\.0\.0\.0$|10\.0\.0\.0$|172\.16\.0\.0$|192\.168\.0\.0$|255\.|192\.168\.1\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|1\.1\.1\.1$|1\.0\.0\.1$|8\.8\.8\.8$|8\.8\.4\.4$|9\.9\.9\.9$)/;
 // Already published on purpose.
 const PUBLISHED = new Set(['www.p2026.xyz', 'mc.p2026.xyz', 'contact@p2026.xyz']);
 const SAFE_EMAIL = /@(example\.(com|org|net)|users\.noreply\.github\.com)$/i;

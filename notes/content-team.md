@@ -25,7 +25,7 @@ The role files are in `.claude/agents/`. They hold both the instructions and the
 2. The architect updates the internal roadmap and writes briefs in public wording.
 3. A script scans each brief before any web-connected role sees it.
 4. The journalist researches it, the author writes it, the SEO editor edits it.
-5. The script scans the draft, then the privacy reviewer compares it with the private notes. A failed draft gets one fix, then it is held.
+5. The script scans the draft, then the privacy reviewer compares it with the private notes. A failed draft gets one fix, then it is held in `drafts/` with the reason in `last-run.md`.
 6. Drafts that pass are committed to `feature/blog-<slug>` with `draft: true`. The branch stays local.
 
 ## What is enforced, and what is judgement
@@ -56,6 +56,7 @@ Do not describe the contents of `guardrails.md` in this repo. A list of what to 
 ```bash
 node scripts/content-team/run-cycle.mjs            # skips if the private repo has not changed
 node scripts/content-team/run-cycle.mjs --force --briefs 1
+node scripts/content-team/run-cycle.mjs --recheck <slug>  # review a held draft again after editing it
 node scripts/content-team/privacy-scan.mjs <file>  # scan anything before pushing
 ```
 
