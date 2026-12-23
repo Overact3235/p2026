@@ -1,7 +1,7 @@
 # Decisions
 
-- Version: 1.3.0
-- Last updated: 2026-11-01
+- Version: 1.4.0
+- Last updated: 2026-12-23
 - Versioning rules: see D-010
 
 A running log of project decisions and the reasons behind them. New entries go at the bottom. When a decision changes, add a new entry that replaces the old one instead of rewriting history.
@@ -214,8 +214,28 @@ Doc versions are labels inside the files, not git tags. Git tags stay reserved f
 
 ---
 
+## D-014: A team of agents drafts articles, and no role has both private notes and the web
+
+- Date: 2026-12-23
+- Status: Proposed
+
+**Context:** The author wants the site to be partly self-managed: agents that regularly read the private infrastructure repo, suggest what to build next, and write articles, without exposing the setup. This repo is public, so a pushed branch is already published.
+
+**Decision:** Run five roles (architect, journalist, author, SEO editor, privacy reviewer) as separate processes with only the files and tools each one needs. Roles that read private notes have no web access. A script scans every brief and draft, and the reviewer has the last say. Passing drafts go to local branches; the runner never pushes. The internal roadmap and guardrails stay outside the repo.
+
+Not chosen:
+
+- One agent that does everything: simpler, but it could leak private details through a search.
+- A scheduled cloud agent: it would need the private repo in a cloud environment, and local-only branches would not survive there.
+- Opening PRs automatically: a PR on this repo publishes the draft before anyone has read it.
+
+**Consequences:** Every article still needs a person to read, push and publish it. The reviewer relies on judgement and can miss things. `tasks.md` Epic 7 had left automation to n8n; this replaces that for drafting.
+
+---
+
 ## Changelog
 
+- 1.4.0 (2026-12-23): Added D-014 (the content team).
 - 1.3.0 (2026-11-01): Added D-013 (`v1.3.0` marks Astro 7, end of remediation moves to `v1.4.0`).
 - 1.2.0 (2026-10-31): Added D-012 (upgrade to Astro 7). D-007 replaced by it.
 - 1.1.1 (2026-10-10): D-009 records the publishing review of the mc26 note.

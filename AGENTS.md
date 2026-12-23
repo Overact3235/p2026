@@ -106,6 +106,13 @@ Publishing notes:
 - if professional linkage is being considered, treat that as a privacy checkpoint before adding more cross-links or public repo references
 - if the repo ever becomes private for privacy separation, prefer a static production setup that does not depend on a public GitHub Pages workflow
 
+## Content team
+
+- a team of agents drafts articles from the private infrastructure repo. Roles are in `.claude/agents/`, the runner is `scripts/content-team/run-cycle.mjs`, and `notes/content-team.md` explains it
+- it writes `draft: true` articles to local `feature/blog-*` branches. Never push one, open a PR for it or publish it unless the owner names it
+- a pushed branch is public. Run `node scripts/content-team/privacy-scan.mjs <files>` on content before pushing
+- the internal roadmap, guardrails and denylist live outside the repo. Never copy from them into a file, commit or PR here
+
 ## Related tools
 
 - `n8n` is the future automation layer for content pipelines and workflow automation

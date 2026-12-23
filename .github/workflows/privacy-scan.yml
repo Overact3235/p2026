@@ -1,0 +1,24 @@
+name: Privacy scan
+
+# A backstop. The real check runs locally before anything is pushed, because pushed
+# branches are already public. CI has no private denylist, so it uses generic patterns only.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Scan site content
+        run: git ls-files -z 'p2026/src/**' | xargs -0 node scripts/content-team/privacy-scan.mjs --generic-only
