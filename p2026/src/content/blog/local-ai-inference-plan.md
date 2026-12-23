@@ -4,6 +4,7 @@ description: "Estimate tokens per second from memory speed before buying a GPU, 
 pubDate: 2026-12-23
 tags: ["local-ai", "self-hosting", "benchmarks"]
 project: "home-lab"
+topic: "ai"
 draft: true
 ---
 
