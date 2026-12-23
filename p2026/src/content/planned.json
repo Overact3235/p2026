@@ -1,16 +1,67 @@
 [
   {
     "id": "local-inference",
-    "name": "Local AI inference",
-    "why": "Running small open models on home hardware, to learn what is useful without a cloud API.",
+    "name": "Local AI inference on a mini PC",
+    "why": "To find out how useful a language model can be on small hardware, without a graphics card or a cloud account.",
     "status": "planned",
-    "order": 1
+    "order": 1,
+    "post": "local-ai-inference-plan"
   },
   {
     "id": "content-team",
     "name": "A team of agents for this site",
     "why": "Separate agents plan, research, write, edit and review drafts. I decide what gets published.",
     "status": "trying",
-    "order": 2
+    "order": 2,
+    "post": "ai-drafts-human-approval"
+  },
+  {
+    "id": "homepage",
+    "name": "Homepage",
+    "why": "A dashboard whose whole setup is a few YAML files can be kept in Git and rebuilt at any time.",
+    "status": "trying",
+    "order": 3
+  },
+  {
+    "id": "prometheus-grafana",
+    "name": "Prometheus and Grafana",
+    "why": "Together they turn \"it felt slow yesterday\" into a graph I can check.",
+    "status": "trying",
+    "order": 4
+  },
+  {
+    "id": "llama-cpp-ollama",
+    "name": "llama.cpp and Ollama",
+    "why": "Both serve models on your own machine, one with more control and the other with less setup.",
+    "status": "exploring",
+    "order": 5
+  },
+  {
+    "id": "open-webui",
+    "name": "Open WebUI",
+    "why": "It puts a familiar chat page in front of a local model, so other people can try it too.",
+    "status": "exploring",
+    "order": 6
+  },
+  {
+    "id": "n8n-local-model",
+    "name": "n8n with a local model",
+    "why": "Small jobs such as tagging and summarising could run in the background without sending text to an outside service.",
+    "status": "exploring",
+    "order": 7
+  },
+  {
+    "id": "doco-cd",
+    "name": "Doco-CD",
+    "why": "It watches a Git repository and updates Docker Compose projects from it, with no incoming connections needed.",
+    "status": "exploring",
+    "order": 8
+  },
+  {
+    "id": "dependabot-images",
+    "name": "Dependabot for container images",
+    "why": "It opens a pull request when a newer image is out, so updates are visible and a person still decides.",
+    "status": "adopted",
+    "order": 9
   }
 ]
