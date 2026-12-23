@@ -4,6 +4,7 @@ description: "Set up a second AdGuard Home server so updates and reboots don't b
 pubDate: 2026-12-23
 tags: ["adguard-home", "networking", "self-hosting"]
 project: "home-lab"
+topic: "home-lab"
 draft: true
 ---
 
