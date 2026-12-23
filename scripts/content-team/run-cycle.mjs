@@ -97,7 +97,7 @@ function checkFrontmatter(text) {
 function commitDraft(slug, text) {
   const branch = `feature/blog-${slug}`;
   const tree = mkdtempSync(join(tmpdir(), 'p2026-commit-'));
-  git(repo, 'worktree', 'add', '-q', '-b', branch, tree, 'origin/main');
+  git(repo, 'worktree', 'add', '-q', '--no-track', '-b', branch, tree, 'origin/main');
   try {
     const path = `p2026/src/content/blog/${slug}.md`;
     writeFileSync(join(tree, path), text);
