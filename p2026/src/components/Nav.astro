@@ -7,7 +7,9 @@ const activeRoute = Astro.url.pathname;
   <div class="nav-right">
     <ul class="nav-links">
       <li><a href="/blog" class={activeRoute.startsWith('/blog') ? 'active' : ''}>Blog</a></li>
+      <li><a href="/knowledge-base" class={activeRoute.startsWith('/knowledge-base') ? 'active' : ''}>Knowledge</a></li>
       <li><a href="/projects" class={activeRoute.startsWith('/projects') ? 'active' : ''}>Projects</a></li>
+      <li><a href="/planned" class={activeRoute.startsWith('/planned') ? 'active' : ''}>Planned</a></li>
       <li><a href="/about" class={activeRoute === '/about' ? 'active' : ''}>About</a></li>
     </ul>
     <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">☰</button>
@@ -18,7 +20,9 @@ const activeRoute = Astro.url.pathname;
 <!-- Mobile nav: .mobile-nav class keeps it separate from .main-nav styles -->
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
   <a href="/blog" class={activeRoute.startsWith('/blog') ? 'active' : ''}>Blog</a>
+  <a href="/knowledge-base" class={activeRoute.startsWith('/knowledge-base') ? 'active' : ''}>Knowledge</a>
   <a href="/projects" class={activeRoute.startsWith('/projects') ? 'active' : ''}>Projects</a>
+  <a href="/planned" class={activeRoute.startsWith('/planned') ? 'active' : ''}>Planned</a>
   <a href="/about" class={activeRoute === '/about' ? 'active' : ''}>About</a>
 </nav>
 

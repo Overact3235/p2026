@@ -46,9 +46,14 @@ Working with the author:
 Blog posts:
 
 - required fields: `title`, `description`, `pubDate`
-- common fields: `tags`, `project`, `draft`
+- common fields: `tags`, `project`, `topic`, `draft`
 - `description` should stay to one sentence and roughly 15 words max
 - `project` links a post to a project slug when relevant
+- `topic` lists a post on `/knowledge-base`; the sections are in `p2026/src/data/topics.ts`
+
+Planned work:
+
+- `p2026/src/content/planned.json` feeds `/planned`. Public wording only: technologies and why they are interesting, never open problems with the setup
 
 Projects:
 

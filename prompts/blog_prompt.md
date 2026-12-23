@@ -33,6 +33,7 @@ description: ""
 pubDate: YYYY-MM-DD
 tags: []
 project: ""
+topic: ""
 ---
 ```
 
@@ -42,6 +43,7 @@ project: ""
 - `pubDate` — use today's date unless told otherwise
 - `tags` — 1–3 lowercase tags, relevant to the post. e.g. ["astro", "ci"] not ["tech", "general"]
 - `project` — only include if the post is about a specific named project, otherwise omit the line entirely
+- `topic` — `home-lab`, `servers`, `ai` or `web`. Lists the post in the knowledge base. Omit for news and personal updates
 
 ---
 

@@ -3,6 +3,7 @@ title: "Shipping P2026 with GitHub Actions and Patch-Only Releases"
 description: "How I deploy the site and keep releases simple with GitHub Actions."
 pubDate: 2026-03-23
 tags: ["github-actions", "semantic-release", "ci"]
+topic: "web"
 project: "p2026"
 draft: false
 ---

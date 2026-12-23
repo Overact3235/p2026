@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const statuses = [
+  { id: 'trying', title: 'Trying now' },
+  { id: 'planned', title: 'Planned' },
+  { id: 'exploring', title: 'Exploring' },
+  { id: 'adopted', title: 'Adopted' },
+] as const;
+
+const items = (await getCollection('planned')).sort((a, b) => a.data.order - b.data.order);
+const livePosts = new Set((await getCollection('blog', ({ data }) => !data.draft)).map((post) => post.id));
+const sections = statuses
+  .map((status) => ({ ...status, items: items.filter((item) => item.data.status === status.id) }))
+  .filter((section) => section.items.length > 0);
+---
+
+<BaseLayout
+  title="Planned Work and Technologies I'm Exploring"
+  description="What I'm trying, planning and reading about for the home lab and this site."
+>
+  <div class="content">
+    <div class="page-header" style="margin-top: 3rem; margin-bottom: 2rem;">
+      <span class="label">// planned</span>
+      <h1>Planned work</h1>
+      <p class="hero-sub" style="margin-bottom: 0;">Technologies I'm trying or thinking about, and why. No dates and no promises. Finished work moves to <a href="/projects">projects</a> or the <a href="/knowledge-base">knowledge base</a>.</p>
+    </div>
+
+    {sections.map((section) => (
+      <section class="section" id={section.id}>
+        <div class="section-header">
+          <h2 class="section-title">{section.title}</h2>
+        </div>
+        {section.items.map(({ data }) => (
+          <div class="project-row">
+            <div class="project-left">
+              <p class="project-name">{data.name}</p>
+              <p class="project-desc">{data.why}</p>
+            </div>
+            {data.post && livePosts.has(data.post) && (
+              <div class="project-right">
+                <a href={`/blog/${data.post}`} class="section-link">Read the post →</a>
+              </div>
+            )}
+          </div>
+        ))}
+      </section>
+    ))}
+  </div>
+</BaseLayout>

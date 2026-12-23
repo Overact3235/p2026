@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { topics } from '../data/topics';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const sections = topics
+  .map((topic) => ({ ...topic, posts: posts.filter((post) => post.data.topic === topic.id) }))
+  .filter((section) => section.posts.length > 0);
+---
+
+<BaseLayout
+  title="Home Lab and Self-Hosting Knowledge Base"
+  description="Guides and notes on home labs, servers, AI agents and web tooling, grouped by topic."
+>
+  <div class="content">
+    <div class="page-header" style="margin-top: 3rem; margin-bottom: 2rem;">
+      <span class="label">// knowledge base</span>
+      <h1>Knowledge base</h1>
+      <p class="hero-sub" style="margin-bottom: 0;">The guides from the <a href="/blog">blog</a>, grouped by topic. What comes next is on the <a href="/planned">planned page</a>.</p>
+    </div>
+
+    {sections.map((section) => (
+      <section class="section" id={section.id}>
+        <div class="section-header">
+          <h2 class="section-title">{section.title}</h2>
+        </div>
+        <p class="project-desc" style="margin-bottom: 0.75rem;">{section.desc}</p>
+        {section.posts.map((post) => (
+          <a class="project-row" href={`/blog/${post.id}`}>
+            <div class="project-left">
+              <p class="project-name">{post.data.title}</p>
+              <p class="project-desc">{post.data.description}</p>
+            </div>
+          </a>
+        ))}
+      </section>
+    ))}
+  </div>
+</BaseLayout>

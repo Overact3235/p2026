@@ -3,6 +3,7 @@ title: "Hosting a Minecraft server"
 description: "How I designed a private Minecraft host for resilience, recoverability, and safer network exposure."
 pubDate: 2026-02-28
 tags: ["minecraft", "networking", "security"]
+topic: "servers"
 project: "mc-server"
 ---
 

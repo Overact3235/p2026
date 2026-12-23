@@ -1,0 +1,16 @@
+[
+  {
+    "id": "local-inference",
+    "name": "Local AI inference",
+    "why": "Running small open models on home hardware, to learn what is useful without a cloud API.",
+    "status": "planned",
+    "order": 1
+  },
+  {
+    "id": "content-team",
+    "name": "A team of agents for this site",
+    "why": "Separate agents plan, research, write, edit and review drafts. I decide what gets published.",
+    "status": "trying",
+    "order": 2
+  }
+]
