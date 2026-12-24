@@ -2,6 +2,7 @@
 // Runs one cycle of the content team. See notes/content-team.md.
 //
 //   node scripts/content-team/run-cycle.mjs [--force] [--briefs N]
+//   node scripts/content-team/run-cycle.mjs --write <slug>     write from a brief you put in briefs/<slug>.md
 //   node scripts/content-team/run-cycle.mjs --recheck <slug>   review a held draft again after editing it
 //
 // Each role is a separate `claude -p` process in its own temporary folder, holding only the files
@@ -125,7 +126,7 @@ async function produceArticle(slug, context) {
   const authorInputs = { 'brief.md': brief, 'research.md': home('research', `${slug}.md`), 'blog_prompt.md': join(repo, 'prompts/blog_prompt.md'), 'voice-sample.md': { text: voice.text } };
   const draft = home('drafts', `${slug}.md`);
   keep(await runRole('author', {
-    task: `Read brief.md, research.md, blog_prompt.md and voice-sample.md (a published post, for tone and depth). Write the full article to draft.md with pubDate ${today} and draft: true.`,
+    task: `Read brief.md, research.md, blog_prompt.md and voice-sample.md (a published post, for tone and depth). Write the full article to draft.md with pubDate ${today} and draft: true. Add the topic value from the brief to the frontmatter if it gives one.`,
     inputs: authorInputs, outputs: ['draft.md'],
   }), 'draft.md', draft);
 
@@ -156,8 +157,8 @@ async function reviewAndCommit(slug, { posts, exportDir }, fix) {
 
     const workspace = await runRole('privacy-reviewer', {
       isPrivate: true,
-      task: 'Review draft.md against guardrails.md, the private notes in export/ and the published posts in published/. direction.md is the owner\'s own statement, and content-team.md is the public description of the agents that draft this site; both count as support for claims. Write verdict.json: {"verdict": "pass" or "fail", "summary": "one sentence", "findings": ["..."]}.',
-      inputs: { 'draft.md': draft, 'guardrails.md': home('guardrails.md'), 'direction.md': home('direction.md'), 'content-team.md': join(repo, 'notes/content-team.md'), export: exportDir,
+      task: 'Review draft.md against guardrails.md, the private notes in export/ and the published posts in published/. direction.md is the owner\'s own statement, content-team.md is the public description of the agents that draft this site, and evidence.md records what was really done or tested. All three count as support for claims. Write verdict.json: {"verdict": "pass" or "fail", "summary": "one sentence", "findings": ["..."]}.',
+      inputs: { 'draft.md': draft, 'guardrails.md': home('guardrails.md'), 'direction.md': home('direction.md'), 'evidence.md': home('evidence.md'), 'content-team.md': join(repo, 'notes/content-team.md'), export: exportDir,
         ...Object.fromEntries(posts.filter((post) => !post.draft).map((post) => [`published/${post.slug}.md`, { text: post.text }])) },
       outputs: ['verdict.json'],
     });
@@ -187,14 +188,19 @@ async function main() {
   git(repo, 'fetch', '-q', 'origin');
   const sha = git(config.privateRepo, 'rev-parse', config.privateRef);
   note(`# Content cycle, ${new Date().toISOString()}\n`);
-  const recheck = flag('--recheck') && process.argv[process.argv.indexOf('--recheck') + 1];
-  if (recheck) {
-    if (!SLUG.test(recheck) || !existsSync(home('drafts', `${recheck}.md`))) throw new Error(`no draft called ${recheck}`);
-    if (draftBranches().includes(recheck)) throw new Error(`feature/blog-${recheck} already exists`);
+  const mode = ['--recheck', '--write'].find(flag);
+  if (mode) {
+    const slug = process.argv[process.argv.indexOf(mode) + 1] ?? '';
+    const source = home(mode === '--write' ? 'briefs' : 'drafts', `${slug}.md`);
+    if (!SLUG.test(slug) || !existsSync(source)) throw new Error(`${source} does not exist`);
+    if (draftBranches().includes(slug)) throw new Error(`feature/blog-${slug} already exists`);
     writeDenylist(config.privateRepo, config.privateRef);
     const dir = exportPrivateDocs();
     try {
-      return await reviewAndCommit(recheck, { posts: publishedPosts(), exportDir: dir });
+      const context = { posts: publishedPosts(), exportDir: dir };
+      if (mode === '--recheck') return await reviewAndCommit(slug, context);
+      if (scan(`brief ${slug}`, read(source)).length) return;
+      return await produceArticle(slug, context);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -217,12 +223,12 @@ async function main() {
     const radar = existsSync(home('radar.md')) ? home('radar.md') : { text: 'No radar yet.' };
     const workspace = await runRole('architect', {
       isPrivate: true,
-      task: `Read guardrails.md and direction.md first. export/ holds the private notes, changes.md what changed recently, roadmap.md your internal roadmap, and radar.md the journalist's last technology scan.
+      task: `Read guardrails.md, direction.md and evidence.md (what was really done or tested) first. export/ holds the private notes, changes.md what changed recently, roadmap.md your internal roadmap, and radar.md the journalist's last technology scan.
 1. Update roadmap.md. Sections: Now, Next, Later, Technologies to explore, Not doing, Site and content. Keep it under 200 lines.
-2. Write ${wanted} briefs to briefs/<slug>.md (lowercase words joined by hyphens)${wanted ? '' : ' - that is, none'}. Each has: angle, reader and their question, facts marked done, planned or general, what a working example should show, and an optional project value (only "remote-server", "home-lab" or "p2026"). Topics already covered or waiting: ${taken.join(', ')}.
+2. Write ${wanted} briefs to briefs/<slug>.md (lowercase words joined by hyphens)${wanted ? '' : ' - that is, none'}. Each has: angle, reader and their question, facts marked done, planned or general, what a working example should show, and an optional project value (only "remote-server", "home-lab" or "p2026"), and a topic value ("home-lab", "servers", "ai" or "web"). Topics already covered or waiting: ${taken.join(', ')}.
 3. Write planned.md: 5 to 8 technologies the public "planned" page could list. For each: name, one sentence on why it is interesting, and a status of exploring, planned, trying or adopted. Public wording.
 4. Write questions.md: up to 5 general technology questions for the journalist to scan the news for. Public wording.`,
-      inputs: { 'guardrails.md': home('guardrails.md'), 'direction.md': home('direction.md'), 'roadmap.md': home('roadmap.md'), 'radar.md': radar, 'changes.md': { text: changes }, export: exportDir },
+      inputs: { 'guardrails.md': home('guardrails.md'), 'direction.md': home('direction.md'), 'evidence.md': home('evidence.md'), 'roadmap.md': home('roadmap.md'), 'radar.md': radar, 'changes.md': { text: changes }, export: exportDir },
       outputs: ['roadmap.md', 'planned.md', 'questions.md'],
     });
     cpSync(join(workspace, 'roadmap.md'), home('roadmap.md'));

@@ -42,6 +42,7 @@ Judgement: whether a paraphrase or a combination of harmless facts gives too muc
 |---|---|
 | `config.json` | Path to the private repo, exported paths, limits |
 | `direction.md` | The owner's current priorities. Edit this to steer the team |
+| `evidence.md` | What was really done or tested. The reviewer checks first-person claims against it |
 | `guardrails.md` | Banned topics and what to generalize |
 | `denylist.txt` | Real identifiers, rebuilt on every run |
 | `denylist-extra.txt` | Hand-kept additions |
@@ -56,6 +57,7 @@ Do not describe the contents of `guardrails.md` in this repo. A list of what to 
 ```bash
 node scripts/content-team/run-cycle.mjs            # skips if the private repo has not changed
 node scripts/content-team/run-cycle.mjs --force --briefs 1
+node scripts/content-team/run-cycle.mjs --write <slug>    # write from a brief you put in briefs/
 node scripts/content-team/run-cycle.mjs --recheck <slug>  # review a held draft again after editing it
 node scripts/content-team/privacy-scan.mjs <file>  # scan anything before pushing
 ```
