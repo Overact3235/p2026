@@ -65,8 +65,9 @@ owner (direction)
   → journalist        [web, no notes]   research with sources
   → author            [neither]         draft
   → SEO editor        [neither]         edits
+  → script            [no push]         scan for identifiers
   → privacy reviewer  [notes, no web]   block / pass
-  → script            [no push]         scan for identifiers → local branch
+  → script            [no push]         commit to a local branch
   → owner             approves → publish
 ```
 
@@ -94,4 +95,4 @@ Most multi-agent writing splits agents by context or parallelism. Anthropic's gu
 
 ## What's next
 
-So far I've only run this by hand, and nothing from it was published before this batch. Next I'm going to try a weekly schedule.
+So far I've only run this by hand. Next I'm going to try a weekly schedule.
