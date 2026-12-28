@@ -216,6 +216,34 @@ li {
   margin-bottom: 0.4rem;
 }
 
+/* ── Focus and skip link ─────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* <main> only takes focus as the skip link's target, so it needs no ring */
+main:focus-visible {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 /* ── Layout ──────────────────────────────────────────────────────── */
 .container {
   width: 100%;
@@ -1589,5 +1617,24 @@ footer {
     flex-direction: column;
     gap: 0.75rem;
     align-items: flex-start;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

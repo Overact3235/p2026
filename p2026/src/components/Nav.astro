@@ -1,14 +1,31 @@
 ---
 const activeRoute = Astro.url.pathname;
+
+const links = [
+  { href: '/blog/', label: 'Blog' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/about/', label: 'About' },
+].map((link) => {
+  const section = link.href.slice(0, -1);
+  const active = activeRoute.startsWith(section);
+  // "page" is only true of the section's own index. A post inside /blog/ marks
+  // the Blog link as the current section instead, which is what "true" means.
+  const isPage = activeRoute === section || activeRoute === link.href;
+  return {
+    ...link,
+    class: active ? 'active' : '',
+    current: isPage ? ('page' as const) : active ? ('true' as const) : undefined,
+  };
+});
 ---
 
 <nav class="main-nav">
   <a href="/" class="nav-logo">P<span>2026</span></a>
   <div class="nav-right">
     <ul class="nav-links">
-      <li><a href="/blog" class={activeRoute.startsWith('/blog') ? 'active' : ''}>Blog</a></li>
-      <li><a href="/projects" class={activeRoute.startsWith('/projects') ? 'active' : ''}>Projects</a></li>
-      <li><a href="/about" class={activeRoute === '/about' ? 'active' : ''}>About</a></li>
+      {links.map((link) => (
+        <li><a href={link.href} class={link.class} aria-current={link.current}>{link.label}</a></li>
+      ))}
     </ul>
     <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">☰</button>
     <button class="theme-btn" id="themeToggle" aria-label="Toggle light and dark theme">◑</button>
@@ -17,9 +34,9 @@ const activeRoute = Astro.url.pathname;
 
 <!-- Mobile nav: .mobile-nav class keeps it separate from .main-nav styles -->
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-  <a href="/blog" class={activeRoute.startsWith('/blog') ? 'active' : ''}>Blog</a>
-  <a href="/projects" class={activeRoute.startsWith('/projects') ? 'active' : ''}>Projects</a>
-  <a href="/about" class={activeRoute === '/about' ? 'active' : ''}>About</a>
+  {links.map((link) => (
+    <a href={link.href} class={link.class} aria-current={link.current}>{link.label}</a>
+  ))}
 </nav>
 
 <script>

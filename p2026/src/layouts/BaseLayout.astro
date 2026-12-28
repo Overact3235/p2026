@@ -40,12 +40,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
+    <a href="#main" class="skip-link">Skip to content</a>
     <div class="now-strip">
       <span class="now-strip-dot"></span>
       something shipped. something broken. something learned.
     </div>
     <Nav />
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
