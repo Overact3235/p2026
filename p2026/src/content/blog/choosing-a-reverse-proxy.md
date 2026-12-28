@@ -1,7 +1,7 @@
 ---
 title: "Nginx Proxy Manager, Caddy, Traefik or nginx?"
 description: "Which reverse proxy to pick for self-hosted services, based on how you like to work."
-pubDate: 2026-12-23
+pubDate: 2026-11-09
 tags: ["reverse-proxy", "networking", "self-hosting"]
 project: "home-lab"
 topic: "home-lab"
