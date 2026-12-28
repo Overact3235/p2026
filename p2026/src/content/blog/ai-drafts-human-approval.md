@@ -8,11 +8,11 @@ topic: "ai"
 draft: true
 ---
 
-If you want AI agents to write for your site, you probably have two worries: publishing nonsense, and publishing something private. To lower both risks, give each agent one job, pass plain files between them, check for private details before you push, and keep a person on the publish button.
+If you want AI agents to write for your site, you probably have two worries: publishing nonsense, and publishing something private. This post is a workflow you can copy that lowers both risks. Give each agent one job, pass plain files between them, check for private details before you push, and keep a person on the publish button.
 
 A team of AI agents now drafts new articles for this site, including this one. I review and approve everything before it's published. Better prompts help less than you'd hope. In my opinion, the shape of the pipeline matters more.
 
-This post is a version you can copy. It works with any agent tool, or with none, because a person can fill in the same files. It's a general example, not a description of how this site's own access is set up. Run the test in step 3 before you rely on the script. The GitHub workflow hasn't been run.
+The workflow works with any agent tool, or with none, because a person can fill in the same files. It's a general example, not a description of how this site's own access is set up. Run the test in step 3 before you rely on the script. The GitHub workflow in step 5 hasn't been run.
 
 ## Split the agents' jobs and access
 
@@ -47,7 +47,7 @@ This site is built with Astro ([why I chose Astro](/blog/choosing-astro)), so th
 
 Don't rely on `draft: true` for privacy. In Astro, [you write the filter that hides drafts](https://docs.astro.build/en/guides/content-collections/), and it only affects the built site. Anyone can still read the file in a public repository.
 
-[`AGENTS.md`](https://agents.md/) is plain Markdown that many coding agents read. Start small:
+[`AGENTS.md`](https://agents.md/) is a plain Markdown file of instructions that many coding agents read. Start small:
 
 ```markdown
 # Rules
@@ -88,7 +88,7 @@ The status column is the part I'd keep if I had to drop everything else. It's th
 
 ## Step 3: Check drafts for private details before the push
 
-A model can miss a private detail. A simple script makes different mistakes, so use both. This one needs only Python's standard library. Save it as `tools/check_draft.py`:
+A model can miss a private detail. A simple script makes different mistakes, so use both. This one looks for words on your own private list and for private network addresses. It needs only Python's standard library. Save it as `tools/check_draft.py`:
 
 ```python
 #!/usr/bin/env python3
@@ -169,7 +169,9 @@ if __name__ == "__main__":
 
 Put one word or phrase per line in `private-words.txt`: names, clients, internal hostnames. Keep that file out of the public repository, because the list gives away exactly what you want hidden.
 
-Now prove the check can fail. Add `youruser` to the word list and create `drafts/test.md` with these two lines. Both values are placeholders.
+### Prove the check can fail
+
+Add `youruser` to the word list and create `drafts/test.md` with these two lines. Both values are placeholders.
 
 ```text
 Log in as YourUser.
@@ -191,13 +193,15 @@ drafts/test.md:2: address in a private range
 
 The `example-ip-ok` marker lets an article show an example address. It skips only the address check, on its own line. This article needs it too. Look at every use of it in review, since an agent could add one.
 
-Delete the test file, take `youruser` off the list unless you want it there, and run the check on your real draft. A clean run prints nothing and exits with 0. Findings exit with 1. An empty word list or missing folder exits with 2, because a check that quietly checks nothing is worse than none.
+### Run it on the real draft
+
+Delete the test file, take `youruser` off the list unless you want it there, and run the same command again. A clean run prints nothing and exits with 0. Findings exit with 1. An empty word list or missing folder exits with 2, because a check that quietly checks nothing is worse than none.
 
 The script misses misspellings, plurals, IPv6, file names, commit messages, text in images, and descriptions that identify someone without naming them. Those are still your job.
 
 ## Step 4: Review the AI draft against its sources
 
-"A human approves it" can be a comfort instead of a control. In 2023, CNET's editors outlined the stories and edited the AI drafts, and [41 of 77 stories still needed corrections](https://pressgazette.co.uk/publishers/digital-journalism/ai-journalism-mistakes/), according to Press Gazette.
+"A human approves it" can be a comfort instead of a control. In 2023, CNET's editors outlined the stories and edited the AI drafts, and [41 of 77 stories still got corrections](https://pressgazette.co.uk/publishers/digital-journalism/ai-journalism-mistakes/), some of them minor, according to Press Gazette.
 
 Agents write text that reads well, so "does this read well?" is the wrong question. Check the claims against their sources:
 
@@ -216,7 +220,7 @@ Keep each change small enough to read, with one topic per pull request. Google's
 
 ## Step 5: Check the build with GitHub Actions
 
-Only now does the article go into `src/content/blog/`, on a branch in the public repository. Read the staged changes before you commit:
+Only now does the article go into `src/content/blog/`, on a branch in the public repository. Stage it, then read exactly what you're about to commit:
 
 ```sh
 git diff --cached
@@ -249,7 +253,7 @@ jobs:
       - run: npm run build
 ```
 
-It needs a committed npm lockfile and a `build` script that runs `astro build`. The token can only read the repository, and it isn't left in the Git config. This example uses version tags for readability. For real use, GitHub [recommends pinning actions to a commit SHA](https://docs.github.com/en/actions/reference/security/secure-use).
+It needs a committed npm lockfile and a `build` script that runs `astro build`. The token can only read the repository, and it isn't left in the Git config. This example uses version tags for readability. For real use, GitHub [recommends pinning actions to a commit SHA](https://docs.github.com/en/actions/reference/security/secure-use), the full ID of one exact commit.
 
 Open a pull request and look for a passing "Build check". It means the site builds. It says nothing about whether the article is true or private. For the step after the merge, see [how I deploy this site with GitHub Actions](/blog/github-actions-semver).
 
