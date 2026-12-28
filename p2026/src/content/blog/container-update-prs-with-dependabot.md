@@ -1,7 +1,7 @@
 ---
 title: "Updating pinned Docker Compose images with Dependabot"
 description: "Pin Compose image tags and let Dependabot open pull requests you review and deploy."
-pubDate: 2026-12-24
+pubDate: 2026-11-12
 tags: ["dependabot", "docker-compose", "self-hosting"]
 project: "home-lab"
 topic: "servers"
