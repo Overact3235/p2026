@@ -8,15 +8,15 @@ topic: "home-lab"
 draft: true
 ---
 
-I've built a home-lab dashboard with [Homepage](https://gethomepage.dev/) in Docker Compose. Its config is a few YAML files in Git, plus a script that copies them into place. Because the config is in Git, I can review and diff it, and I can rebuild it from the repo. Two things are left out on purpose: the Docker socket, and any secrets in the files.
+I've built a home-lab dashboard with [Homepage](https://gethomepage.dev/) in Docker Compose. Its config is a few YAML files in Git, plus a script that copies them into place. That means I can review and diff every change, and rebuild the dashboard from the repo. Two things are left out on purpose: the Docker socket, and any secrets in the files.
 
-This post covers those decisions, with an example to start from. The example adds a read-only config mount, which is a pattern from Homepage's source and other people's reports, not something I'm describing from my own setup.
+This post explains those decisions and gives you an example to start from. The example adds a read-only config mount, which is a pattern from Homepage's source and other people's reports, not something I'm describing from my own setup.
 
 All names and addresses below are placeholders (`example.com`, `192.168.1.10`). Swap in your own.
 
 ## The Homepage config folder
 
-Homepage reads its config from `/app/config` inside the container. I wrote `settings.yaml`, `services.yaml`, `widgets.yaml` and `bookmarks.yaml`. I checked every widget field name against the docs before using it, not from memory. Below is a trimmed example with two services, one info widget and one bookmark group. It's an illustration, not a copy of my files.
+Homepage reads its config from `/app/config` inside the container. I wrote `settings.yaml`, `services.yaml`, `widgets.yaml` and `bookmarks.yaml`, and checked every widget field name against the docs before using it. Below is a trimmed example with two services, one info widget and one bookmark group. It's an illustration, not a copy of my files.
 
 `config/settings.yaml`:
 
@@ -69,8 +69,8 @@ hideErrors: false
 
 A few notes on these files:
 
-- **Links on purpose.** Some tiles are plain links, with the reason written in the file next to them. A tile with only `href` is a link. The wiki above shows the pattern: Homepage has [no dedicated wiki widget](https://gethomepage.dev/widgets/), and a Custom API tile would mean one more token on the dashboard for a number I don't need.
-- **`datetime`** needs no extra mounts. The [`resources`](https://gethomepage.dev/widgets/info/resources/) widget reports the *container's* CPU and memory, not the host's.
+- **Some tiles are plain links, on purpose.** A tile with only `href` is a link, and the reason is written in the file next to it. The wiki above shows the pattern: Homepage has [no dedicated wiki widget](https://gethomepage.dev/widgets/), and a Custom API tile would mean one more token on the dashboard for a number I don't need.
+- **`datetime` needs no extra mounts.** The [`resources`](https://gethomepage.dev/widgets/info/resources/) widget reports the *container's* CPU and memory, not the host's.
 - **Quote secrets.** The [Homepage configuration docs](https://gethomepage.dev/configs/) say quoting strings with special characters is "especially important for API keys".
 
 ## Keeping secrets out of the YAML
@@ -110,13 +110,15 @@ services:
     #   option buys anything.
 ```
 
-`${VAR:?missing}` makes Compose [stop with an error](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) if the variable is unset or empty. The values come from your shell or from a `.env` file next to `compose.yaml`. To be precise: Compose still reads that `.env`, but only to fill in the variables. Only the two named variables reach the container. Keep `.env` out of Git.
+`${VAR:?missing}` makes Compose [stop with an error](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) if the variable is unset or empty. The values come from your shell or from a `.env` file next to `compose.yaml`. Compose reads the whole `.env`, but only the two named variables reach the container. Keep `.env` out of Git.
 
 `HOMEPAGE_ALLOWED_HOSTS` has been [required since v1.0](https://gethomepage.dev/installation/) for anything other than `localhost:3000`. The docs say it "may need port". If you get a host validation error, check the log for the exact host string and add that. Don't set it to `*`.
 
 ## Why no Docker socket or socket proxy
 
-I tried a socket proxy and then removed it. No tile needed it. And the minimum permission for container status also allowed reading every container's environment. Homepage's [documented proxy setup](https://gethomepage.dev/configs/docker/) uses `CONTAINERS=1` and `POST=0`, which is GET-only. But in the [Docker Engine API spec](https://raw.githubusercontent.com/moby/moby/master/api/swagger.yaml), the inspect response includes `Config.Env`. So read-only access still exposes everything I'd been careful to keep out of the YAML.
+The Docker socket is the file programs use to control Docker on the host. Homepage can use it to show whether each container is running. A socket proxy sits in between and allows only some requests.
+
+I tried a socket proxy and then removed it. No tile needed it. And the minimum permission for container status also allowed reading every container's environment. Homepage's [documented proxy setup](https://gethomepage.dev/configs/docker/) uses `CONTAINERS=1` and `POST=0`, so it can only read. But in the [Docker Engine API spec](https://raw.githubusercontent.com/moby/moby/master/api/swagger.yaml), the inspect response includes `Config.Env`. So read-only access still exposes everything I'd been careful to keep out of the YAML.
 
 The trade-off is real. Container status is a big reason people choose Homepage, and I'm giving it up. For my tiles, the app's own API already says whether the app is up.
 
@@ -124,13 +126,15 @@ The trade-off is real. Container status is a big reason people choose Homepage, 
 
 These come from Homepage's source code and other people's reports, so test them on your own version.
 
-1. **Every skeleton file must exist.** On load, Homepage [copies in any missing skeleton file](https://raw.githubusercontent.com/gethomepage/homepage/main/src/utils/config/config.js) and exits if the copy fails. On a `:ro` mount, that means `EROFS` and a dead container. One fix users report is to commit empty stubs for `docker.yaml`, `kubernetes.yaml`, `proxmox.yaml`, `custom.css` and `custom.js`. Check the [skeleton directory](https://github.com/gethomepage/homepage/tree/main/src/skeleton) for the version you pin, in case the list has changed.
-2. **Logs.** By default, Homepage writes logs to `config/logs`. Hence `LOG_TARGETS: stdout`.
-3. **PUID/PGID.** The entrypoint runs as root by default and skips `chown`. If you set a non-zero PUID, `chown` the host directory to that user first so the entrypoint has nothing to change.
+1. **Every skeleton file must exist.** Skeleton files are Homepage's default configs. On load, it [copies in any that are missing](https://raw.githubusercontent.com/gethomepage/homepage/main/src/utils/config/config.js) and exits if the copy fails. On a `:ro` mount, that means an `EROFS` (read-only file system) error and a dead container. One fix users report is to commit empty stubs for `docker.yaml`, `kubernetes.yaml`, `proxmox.yaml`, `custom.css` and `custom.js`. Check the [skeleton directory](https://github.com/gethomepage/homepage/tree/main/src/skeleton) for the version you pin, in case the list has changed.
+2. **Logs need another target.** By default, Homepage writes logs to `config/logs`. Hence `LOG_TARGETS: stdout`.
+3. **PUID/PGID can trigger a `chown`.** These variables set the user the container runs as. The entrypoint runs as root by default and skips `chown`. If you set a non-zero PUID, `chown` the host directory to that user first so the entrypoint has nothing to change.
 
 Mount the directory, not single files. Users report that a single-file bind mount keeps serving the old copy after the file is replaced.
 
 ## The script that copies config into place
+
+Save this as `sync-homepage.sh` next to the `config` folder and make it executable:
 
 ```bash
 #!/usr/bin/env bash
@@ -169,7 +173,9 @@ Reports differ on whether YAML edits apply on a page refresh. Restarting the con
 
 ## Checking the mount is read-only
 
-Open `http://192.168.1.10:3000`. Each tile should load its data, with the wiki tile as a plain link. Then confirm the mount really is read-only. Docker's [bind-mount docs](https://docs.docker.com/engine/storage/bind-mounts/) say `:ro` is ignored for bind mounts in some service setups, so don't take it on trust:
+Open `http://192.168.1.10:3000`. Each tile should load its data, with the wiki tile as a plain link.
+
+Then confirm the mount really is read-only. Docker's [bind-mount docs](https://docs.docker.com/engine/storage/bind-mounts/) say `:ro` is ignored when bind mounts are used "with services", so don't take it on trust:
 
 ```bash
 docker inspect homepage
@@ -177,8 +183,15 @@ docker inspect homepage
 
 Under `Mounts`, the `/app/config` entry should show `"RW": false`.
 
-## Security notes from the docs
+## Before you expose it or turn on login
 
-Homepage v2.0 added [optional built-in login](https://gethomepage.dev/installation/). Even with it on, the docs say to keep the dashboard behind a VPN or reverse proxy. They also say there's no rate limiting on password attempts. And the login was [bypassable from 2.0.0 to 2.5.0](https://github.com/gethomepage/homepage/security/advisories/GHSA-qxcr-4rv3-v23r): an unauthenticated user could use the widget proxy to query backends. An [earlier advisory](https://github.com/gethomepage/homepage/security/advisories/GHSA-669x-4pg4-w24r) covered client-chosen requests sent upstream with the widget's stored credentials attached. Pin the version, and still read the [release notes](https://github.com/gethomepage/homepage/releases) and update.
+Homepage v2.0 added [optional built-in login](https://gethomepage.dev/installation/). The docs still say to put public deployments behind a reverse proxy, VPN or similar, and that there's no rate limiting on password attempts.
+
+Two published security holes show why the version matters:
+
+- The login was [bypassable from 2.0.0 to 2.5.0](https://github.com/gethomepage/homepage/security/advisories/GHSA-qxcr-4rv3-v23r). An unauthenticated user could use the widget proxy to query backends. It's fixed in 2.6.0.
+- An [earlier advisory](https://github.com/gethomepage/homepage/security/advisories/GHSA-669x-4pg4-w24r) covered client-chosen requests sent upstream with the widget's stored credentials attached. It's fixed in 2.2.0.
+
+Pin the version, and still read the [release notes](https://github.com/gethomepage/homepage/releases) and update.
 
 Read the v2 [MCP endpoint](https://gethomepage.dev/configs/mcp/) docs before you turn it on.
