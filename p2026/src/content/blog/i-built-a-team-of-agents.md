@@ -1,7 +1,7 @@
 ---
 title: "A Claude Code agent team with split permissions"
 description: "Five Claude Code agents, and why none gets both private notes and web access."
-pubDate: 2026-12-24
+pubDate: 2026-11-30
 tags: ["ai", "agents", "claude-code"]
 project: "p2026"
 topic: "ai"
