@@ -1,7 +1,7 @@
 ---
 title: "Two AdGuard Home servers: sync and failover"
 description: "Set up a second AdGuard Home server so updates and reboots don't break DNS."
-pubDate: 2026-12-23
+pubDate: 2026-11-23
 tags: ["adguard-home", "networking", "self-hosting"]
 project: "home-lab"
 topic: "home-lab"
