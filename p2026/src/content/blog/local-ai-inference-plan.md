@@ -1,7 +1,7 @@
 ---
 title: "Estimate local LLM speed on a mini PC"
 description: "Estimate tokens per second from memory speed before buying a GPU, plus a test plan."
-pubDate: 2026-12-23
+pubDate: 2026-11-25
 tags: ["local-ai", "self-hosting", "benchmarks"]
 project: "home-lab"
 topic: "ai"
@@ -63,7 +63,7 @@ Two example models, both Apache 2.0:
 - **[Qwen3.5-4B](https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF)** at Q4_K_M, a 3.03 GB file. This is the small one.
 - **[Gemma 4 26B-A4B](https://huggingface.co/google/gemma-4-26B-A4B-it)** at Q4_0, a 14.62 GB file. It's a mixture-of-experts model with 25.2B parameters, 3.8B of them active. It only makes sense if that file, the context and everything else on the machine fit in memory together.
 
-Check the file size, not the name. Qwen4-35B-A3B is new this month and sounds similar, but it's about 32.9 GB at Q4_K_M. That's more than twice the size of the Gemma file.
+Check the file size, not the name. A mixture-of-experts model can use only a few billion parameters per token and still be a very large file, and all of it has to fit in memory.
 
 ## Start a llama.cpp server with Docker Compose
 
