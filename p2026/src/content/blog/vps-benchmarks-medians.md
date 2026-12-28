@@ -267,12 +267,11 @@ Multi-core scores depend on how many vCPUs a system has, so check the count befo
 <div aria-hidden="true" style="display:flex;flex-wrap:wrap;gap:0.25rem 1.25rem;margin-bottom:0.75rem;color:var(--ink-muted);font-family:var(--mono);font-size:12px">
 <span style="display:inline-flex;align-items:center;gap:0.4rem"><svg width="18" height="18" style="flex:none"><rect x="1" y="4" width="16" height="10" style="fill:var(--amber)"></rect><line x1="9" x2="9" y1="1" y2="17" style="stroke:var(--ink);stroke-width:3"/></svg>my VPS: five-run range and median</span>
 <span style="display:inline-flex;align-items:center;gap:0.4rem"><svg width="18" height="18" style="flex:none"><circle cx="9" cy="9" r="5" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"></circle></svg>published result</span>
-<span style="display:inline-flex;align-items:center;gap:0.4rem"><svg width="18" height="18" style="flex:none"><rect x="2" y="4" width="14" height="10" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"></rect></svg>published range</span>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:2rem">
 <svg width="100%" height="352" role="img" aria-labelledby="sys-single-t sys-single-d" style="display:block;font-family:var(--mono);font-size:12px">
 <title id="sys-single-t">Geekbench 6 single-core: my VPS and published results</title>
-<desc id="sys-single-d">My VPS, 6 vCPU: median of five 1000, range 964 to 1026. Published results from other people: EPYC Zen 4, 2 vCPU: 1976; EPYC Zen 4, 4 vCPU: 1621; EPYC Zen 4, 8 vCPU: 1933; EPYC Zen 5, 8 vCPU: 1746; Generic Haswell-type vCPU, 8 vCPU: 787 to 891. Rough guide only.</desc>
+<desc id="sys-single-d">My VPS, 6 vCPU: median of five 1000, range 964 to 1026. Published results from other people: EPYC Zen 4, 2 vCPU: 1976; EPYC Zen 4, 4 vCPU: 1621; EPYC Zen 4, 8 vCPU: 1933; EPYC Zen 5, 8 vCPU: 1746; Generic Haswell-type vCPU, 8 vCPU: 787. Rough guide only.</desc>
 <text x="0" y="12" text-anchor="start" style="fill:var(--ink);font-weight:500">Geekbench 6 single-core</text>
 <text x="3%" y="32" text-anchor="middle" style="fill:var(--ink-muted)">0</text>
 <line x1="3%" x2="3%" y1="38" y2="352" style="stroke:var(--rule);stroke-width:1;opacity:0.6"/>
@@ -303,12 +302,12 @@ Multi-core scores depend on how many vCPUs a system has, so check the count befo
 <text x="100%" y="268" text-anchor="end" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">1746</text>
 <circle cx="81.15%" cy="284" r="5" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"><title>EPYC Zen 5, 8 vCPU, published result: 1746</title></circle>
 <text x="0" y="314" text-anchor="start" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">Haswell-type, 8 vCPU</text>
-<text x="100%" y="314" text-anchor="end" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">787–891</text>
-<rect x="38.23%" y="325" width="4.66%" height="10" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"><title>Generic Haswell-type vCPU, 8 vCPU, published range: 787–891</title></rect>
+<text x="100%" y="314" text-anchor="end" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">787</text>
+<circle cx="38.23%" cy="330" r="5" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"><title>Generic Haswell-type vCPU, 8 vCPU, published result: 787</title></circle>
 </svg>
 <svg width="100%" height="352" role="img" aria-labelledby="sys-multi-t sys-multi-d" style="display:block;font-family:var(--mono);font-size:12px">
 <title id="sys-multi-t">Geekbench 6 multi-core: my VPS and published results</title>
-<desc id="sys-multi-d">My VPS, 6 vCPU: median of five 3297, range 2857 to 3438. Published results from other people: EPYC Zen 4, 2 vCPU: 3583; EPYC Zen 4, 4 vCPU: 4821; EPYC Zen 4, 8 vCPU: 9650; EPYC Zen 5, 8 vCPU: 8483; Generic Haswell-type vCPU, 8 vCPU: 3937 to 4381. Rough guide only.</desc>
+<desc id="sys-multi-d">My VPS, 6 vCPU: median of five 3297, range 2857 to 3438. Published results from other people: EPYC Zen 4, 2 vCPU: 3583; EPYC Zen 4, 4 vCPU: 4821; EPYC Zen 4, 8 vCPU: 9650; EPYC Zen 5, 8 vCPU: 8483; Generic Haswell-type vCPU, 8 vCPU: 3937. Rough guide only.</desc>
 <text x="0" y="12" text-anchor="start" style="fill:var(--ink);font-weight:500">Geekbench 6 multi-core</text>
 <text x="3%" y="32" text-anchor="middle" style="fill:var(--ink-muted)">0</text>
 <line x1="3%" x2="3%" y1="38" y2="352" style="stroke:var(--rule);stroke-width:1;opacity:0.6"/>
@@ -339,8 +338,8 @@ Multi-core scores depend on how many vCPUs a system has, so check the count befo
 <text x="100%" y="268" text-anchor="end" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">8483</text>
 <circle cx="78.94%" cy="284" r="5" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"><title>EPYC Zen 5, 8 vCPU, published result: 8483</title></circle>
 <text x="0" y="314" text-anchor="start" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">Haswell-type, 8 vCPU</text>
-<text x="100%" y="314" text-anchor="end" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">3937–4381</text>
-<rect x="38.25%" y="325" width="3.97%" height="10" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"><title>Generic Haswell-type vCPU, 8 vCPU, published range: 3937–4381</title></rect>
+<text x="100%" y="314" text-anchor="end" style="fill:var(--ink);stroke:var(--bg);stroke-width:4;paint-order:stroke">3937</text>
+<circle cx="38.25%" cy="330" r="5" style="fill:var(--bg);stroke:var(--ink-muted);stroke-width:2"><title>Generic Haswell-type vCPU, 8 vCPU, published result: 3937</title></circle>
 </svg>
 </div>
 <figcaption style="margin-top:0.75rem;font-size:0.9rem;line-height:1.6;color:var(--ink-muted)">Rough guide only, not a ranking. My VPS is a median of five runs. The rest are public community runs on vpsbenchmarks.com, from other people, regions, loads, dates and Geekbench 6 versions. After mine, systems are in order of vCPU count. The two panels use different scales.</figcaption>
@@ -355,7 +354,7 @@ Multi-core scores depend on how many vCPUs a system has, so check the count befo
 <tr><th scope="row">EPYC Zen 4</th><td>4</td><td>16 GB</td><td>1621</td><td>4821</td><td>Published result, Aug 2026</td></tr>
 <tr><th scope="row">EPYC Zen 4</th><td>8</td><td>32 GB</td><td>1933</td><td>9650</td><td>Published result, Nov 2025</td></tr>
 <tr><th scope="row">EPYC Zen 5</th><td>8</td><td>16 GB</td><td>1746</td><td>8483</td><td>Published result, Jul 2026</td></tr>
-<tr><th scope="row">Generic Haswell-type vCPU</th><td>8</td><td>not listed</td><td>787–891</td><td>3937–4381</td><td>Published range, Dec 2025</td></tr>
+<tr><th scope="row">Generic Haswell-type vCPU</th><td>8</td><td>24 GB</td><td>787</td><td>3937</td><td>Published result, Dec 2025</td></tr>
 </tbody>
 </table>
 </div>
