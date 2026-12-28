@@ -1,6 +1,6 @@
 ---
 title: "Upgrading a Minecraft server without losing the world"
-description: "Backup first, then the Java container, then Paper: how I moved from 1.21.11 to 26.3."
+description: "Java container first, then a cold backup, then Paper: moving from 1.21.11 to 26.3."
 pubDate: 2026-11-17
 tags: ["minecraft", "docker", "self-hosting"]
 project: "mc-server"
@@ -8,9 +8,9 @@ topic: "servers"
 draft: true
 ---
 
-In November I moved my [private Minecraft server](/blog/mc-server-launch) from Paper 1.21.11 to 26.2, and to 26.3 a day later. The world came through both times, with about five minutes of downtime each.
+In November I moved my [private Minecraft server](/blog/mc-server-launch) from Paper 1.21.11 to 26.2, and to 26.3 a day later. The world came through both times, with about five minutes of downtime each. This guide gives the steps, the checks after each one, and the way back if it goes wrong.
 
-The order is what made it calm: update the container image first, take a cold backup, then change the game version. A new world format can't be undone, so everything that can go wrong separately should go wrong before that step.
+The order is what made it calm: update the container image first, take a cold backup (one made with the server stopped), then change the game version. A new world format can't be undone, so everything that can go wrong separately should go wrong before that step.
 
 The paths and image tags below are placeholders. The setup is [`itzg/minecraft-server`](https://github.com/itzg/docker-minecraft-server) in Docker Compose, with the server's data in `./minecraft`.
 
@@ -46,14 +46,14 @@ curl -s https://fill.papermc.io/v3/projects/paper/versions/26.3 \
   | jq '.version.support, .version.java.version'
 ```
 
-Then confirm your container image can install it, without touching your world. `SETUP_ONLY` makes a throwaway container [download the server and stop](https://docker-minecraft-server.readthedocs.io/en/latest/configuration/misc-options/):
+Then confirm your container image can install it, without touching your world. `SETUP_ONLY` makes a throwaway container [download the server and stop](https://docker-minecraft-server.readthedocs.io/en/latest/configuration/misc-options/). Replace `YYYY.M.P` with the [image release](https://github.com/itzg/docker-minecraft-server/releases) you plan to run:
 
 ```bash
 docker run --rm -e EULA=TRUE -e TYPE=PAPER -e VERSION=26.3 \
   -e SETUP_ONLY=true itzg/minecraft-server:YYYY.M.P-java25
 ```
 
-I also searched Paper's open issues for world corruption or data loss in the new version. One is worth knowing about: the storage migration [fails if the world folder is on a different filesystem](https://github.com/PaperMC/Paper/issues/14059) from the rest of the server. With a single `./minecraft` mount, as here, that doesn't apply.
+I also searched Paper's open issues for world corruption or data loss in the new version. One is worth knowing about: the storage migration [fails if the world folder is on a different filesystem](https://github.com/PaperMC/Paper/issues/14059) from the rest of the server. With a single `./minecraft` mount and no symlinked world folders, that doesn't apply.
 
 ## Step 1: Update the Java container
 
@@ -117,6 +117,8 @@ sudo find minecraft | wc -l
 
 Mine matched, and so did the total size in bytes. Copy the archive to another machine too. If you rotate old backups automatically, give this one a name the cleanup won't match.
 
+Before you move on, run the `.mca` count from step 5 and write the number down. Those files hold the world's chunks, and you'll compare the count after the upgrade.
+
 ## Step 4: Change the game version
 
 Now change one line:
@@ -168,11 +170,11 @@ docker compose exec mc rcon-cli plugins
 sudo find minecraft -name '*.mca' | wc -l
 ```
 
-Count the `.mca` files before the upgrade as well. They hold the world's chunks, and my totals matched before and after. Then join, visit something you built, and go through a portal. Players need a client that matches the new version.
+Compare the `.mca` count with the one from step 3. My totals matched before and after. Then join, visit something you built, and go through a portal. Players need a client that matches the new version.
 
 New terrain only appears in chunks nobody has generated yet. If you pre-generated a large area, as I did, you have to travel past it.
 
-### Where the time went
+## Where the time went
 
 | | To 26.2 | To 26.3 |
 |---|---|---|
