@@ -1,7 +1,7 @@
 ---
 title: "Starting a home lab: what to run first"
 description: "Five services to run first on a spare mini PC, and what to skip."
-pubDate: 2026-12-24
+pubDate: 2026-11-20
 tags: ["home-lab", "self-hosting", "dns"]
 project: "home-lab"
 topic: "home-lab"
