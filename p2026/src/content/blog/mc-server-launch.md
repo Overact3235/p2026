@@ -32,21 +32,11 @@ Rule: every plugin needs a clear operational or gameplay reason. Avoiding plugin
 
 ## Backup and recovery strategy
 
-I enabled native scheduled backups with `0 */4 * * *` (every four hours) and kept retention at `SIMPLE_BACKUP_MAX_BACKUPS: "20"`.
+The main backup is a **weekly offline full backup** of the entire game directory. The server is stopped while it runs, so the world files aren't changing as they're copied. It covers the worst case: the live data is corrupted or lost.
 
-That cadence is a tradeoff: frequent enough to limit rollback loss, not so frequent that backup I/O becomes a gameplay issue.
-
-I also added a **weekly offline full backup** of the entire game directory. That serves a different purpose: disaster recovery when the live data path itself is corrupted or lost.
-
-The important distinction is scope:
-
-- Snapshot backups handle broad recovery.
-- Block-level logging tools handle targeted rollback.
-- Weekly offline full-directory backups cover catastrophic failure scenarios.
+I also take a separate full backup before any change that can't be undone, like a new game version. [Upgrading a Minecraft server without losing the world](/blog/minecraft-server-upgrade) covers how to take one, check it and restore from it.
 
 Storage is the hard constraint. This VPS has only `50GB`, and Chunky pre-generation adds multiple gigabytes to world data. Full backups are expensive, so retention has to stay conservative.
-
-This layered model is more realistic than expecting one backup mechanism to solve everything.
 
 ## Monitoring, networking, and security boundary
 
