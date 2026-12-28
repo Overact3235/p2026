@@ -31,7 +31,7 @@ function formatDate(date: Date) {
   <div class="content project-detail">
     <div class="project-header">
       <div class="project-header-meta">
-        <a href="/projects">← Projects</a>
+        <a href="/projects/">← Projects</a>
         <time datetime={project.data.date.toISOString()}>{formatDate(project.data.date)}</time>
         <span class={`badge badge-${project.data.status}`}>{project.data.status}</span>
       </div>
@@ -70,7 +70,7 @@ function formatDate(date: Date) {
         {relatedPosts.length > 0 ? (
           <div class="post-list">
             {relatedPosts.map((post) => (
-              <a class="post-row" href={`/blog/${post.id}`}>
+              <a class="post-row" href={`/blog/${post.id}/`}>
                 <span class="post-date">
                   {post.data.pubDate.toLocaleDateString('en-US', {
                     month: 'short',
