@@ -38,8 +38,8 @@ function formatDate(date: Date) {
 <BlogLayout title={post.data.title} description={post.data.description}>
   <div class="post-header">
     <div class="post-header-meta">
-      <a href="/blog" style="color:var(--text-dim);">← Blog</a>
-      <a href="/resources" style="color:var(--text-dim);">Resources</a>
+      <a href="/blog" style="color:var(--ink-faint);">← Blog</a>
+      <a href="/resources" style="color:var(--ink-faint);">Resources</a>
       <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
       {relatedProject && (
         <a href={`/projects/${relatedProject.id}`} class="tag tag-launch">
@@ -61,14 +61,14 @@ function formatDate(date: Date) {
   <div style="margin-top:2.5rem; padding-top:1rem; border-top:1px solid var(--rule); display:flex; justify-content:space-between; gap:1rem; align-items:center; flex-wrap:wrap;">
     <div>
       {previousPost
-        ? <a href={`/blog/${previousPost.id}`} style="color:var(--text-dim);">← {previousPost.data.title}</a>
-        : <span style="color:var(--text-dim); opacity:0.6;">&nbsp;</span>}
+        ? <a href={`/blog/${previousPost.id}`} style="color:var(--ink-faint);">← {previousPost.data.title}</a>
+        : <span style="color:var(--ink-faint); opacity:0.6;">&nbsp;</span>}
     </div>
-    <a href="/blog" style="color:var(--text-dim);">Back to Blog</a>
+    <a href="/blog" style="color:var(--ink-faint);">Back to Blog</a>
     <div style="text-align:right;">
       {newerPost
-        ? <a href={`/blog/${newerPost.id}`} style="color:var(--text-dim);">{newerPost.data.title} →</a>
-        : <span style="color:var(--text-dim); opacity:0.6;">&nbsp;</span>}
+        ? <a href={`/blog/${newerPost.id}`} style="color:var(--ink-faint);">{newerPost.data.title} →</a>
+        : <span style="color:var(--ink-faint); opacity:0.6;">&nbsp;</span>}
     </div>
   </div>
 </BlogLayout>
