@@ -8,7 +8,9 @@ topic: "home-lab"
 draft: true
 ---
 
-You have a few self-hosted services on different ports and you want proper names and HTTPS. Any of the four popular reverse proxies can do that. What differs is how you tell them what to do: fill in a form (Nginx Proxy Manager), edit a file (Caddy or plain nginx), or label your containers (Traefik).
+You have a few self-hosted services on different ports and you want proper names and HTTPS. A reverse proxy does that: it takes every request and passes it to the right service. Any of the four popular ones can do the job. What differs is how you tell them what to do: fill in a form (Nginx Proxy Manager), edit a file (Caddy or plain nginx), or label your containers (Traefik).
+
+This post helps you pick one, shows what setting up each style involves, and ends with a way to switch without breaking things.
 
 ## Which reverse proxy should you pick?
 
@@ -27,7 +29,7 @@ The examples below are also assembled from the docs, and I haven't run these exa
 
 This question can overrule the table. To get a certificate, you prove you control the name. The usual methods need port 80 or 443 reachable from the internet. The [DNS challenge](https://letsencrypt.org/docs/challenge-types/) uses a DNS record instead, so nothing has to be opened.
 
-It's also the only way to get a wildcard from Let's Encrypt. That matters because every certificate name goes into [public certificate logs](https://letsencrypt.org/docs/ct-logs/), even for a service that only answers at home. A wildcard avoids listing each name. The trade-off is that your proxy now holds credentials that can edit your DNS.
+It's also the only way to get a wildcard from Let's Encrypt: one certificate for `*.example.com`, which covers names like `photos.example.com`. That matters because every certificate name goes into [public certificate logs](https://letsencrypt.org/docs/ct-logs/), even for a service that only answers at home. A wildcard avoids listing each name. The trade-off is that your proxy now holds credentials that can edit your DNS.
 
 Support varies:
 
@@ -206,7 +208,7 @@ networks:
 
 It uses the same ports as the Caddy example, so run one or the other. The same two `curl` commands check it.
 
-For two services, that's a lot of text. It pays off when containers come and go, because a new service brings its own route. The cost is that Traefik needs the Docker API, and [its Docker provider docs](https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/) call unrestricted access a security concern.
+For two services, that's a lot of text. It pays off when containers come and go, because a new service brings its own route. The cost is that Traefik needs the Docker API, and [its Docker provider docs](https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/) call unrestricted access a security concern: someone who breaks into Traefik might reach the host.
 
 I evaluated a tool that sets up public routes from container labels and didn't adopt it. My names rarely change, so it would add parts without saving work.
 
@@ -232,7 +234,7 @@ Run 2.17.0 or later and keep the admin page on port 81 private. Several security
 
 ## Plain nginx: full control
 
-nginx has extensive documentation and fine control. Older comparisons say it can't get certificates itself, but it now has an [official ACME module](https://nginx.org/en/docs/http/ngx_http_acme_module.html). It doesn't cover wildcards or the DNS challenge. I'd pick nginx if I already knew it well.
+nginx has extensive documentation and fine control. Older comparisons say it can't get certificates itself, but there is now an [official ACME module](https://nginx.org/en/docs/http/ngx_http_acme_module.html), available as a separate package. (ACME is the protocol for requesting certificates automatically.) It doesn't cover wildcards or the DNS challenge. I'd pick nginx if I already knew it well.
 
 ## Switch reverse proxies without breaking things
 
@@ -244,7 +246,7 @@ I ran Caddy next to the old proxy and compared the two until they behaved the sa
 To do the same with the Caddy setup above:
 
 1. Change its ports to `"8080:80"` and `"8443:443"`, and remove the UDP line.
-2. If you aren't using the DNS challenge, put this at the top of the Caddyfile, for the test only:
+2. If you aren't using the DNS challenge, put this at the top of the Caddyfile, for the test only. It makes Caddy sign its own certificates:
 
    ```caddyfile
    {
@@ -262,9 +264,11 @@ To do the same with the Caddy setup above:
    diff old.txt new.txt
    ```
 
-No output from `diff` means the pages match. `-k` skips the certificate check, so drop it if you use the DNS challenge. Don't diff `whoami`, since its output differs between proxies. Test logins, uploads and WebSockets by hand.
+   No output from `diff` means the pages match. `-k` skips the certificate check, so drop it if you use the DNS challenge. Don't diff `whoami`, since its output differs between proxies.
 
-Then remove `local_certs`, stop the old proxy, restore the original ports and run `docker compose up -d`. Repeat the checks without `-k` or `--connect-to`. Keep the old proxy's data until you're sure.
+4. Test logins, uploads and WebSockets by hand.
+5. Remove `local_certs`, stop the old proxy, restore the original ports and run `docker compose up -d`.
+6. Repeat the checks without `-k` or `--connect-to`. Keep the old proxy's data until you're sure.
 
 ## Will you regret it in a year?
 
