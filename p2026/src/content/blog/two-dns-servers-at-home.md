@@ -8,7 +8,7 @@ topic: "home-lab"
 draft: true
 ---
 
-If one AdGuard Home server answers DNS for your whole house, updating or rebooting it looks like an internet outage to everyone in it. The fix is a second server on different hardware. Installing it is the easy part. Keeping the two identical, and knowing what "secondary DNS" really means, takes more thought.
+If one AdGuard Home server answers DNS for your whole house, updating or rebooting it looks like an internet outage to everyone in it. The fix is a second server on different hardware. Installing it is the easy part. Keeping the two identical, and knowing what "secondary DNS" really means, takes more thought. This guide covers all three, plus a failover test.
 
 I run two AdGuard Home servers. The main one is in Docker on a home server. The second is in a small Linux container on a Proxmox mini PC. The router hands out both addresses, and settings are copied one way, from the main server to the second.
 
@@ -31,7 +31,7 @@ I run two AdGuard Home servers. The main one is in Docker on a home server. The 
                   Encrypted upstreams
 ```
 
-The addresses and logins in this post are placeholders, so replace them with your own. The Compose files are a clean example to start from, not a copy of mine.
+Upstreams are the public DNS servers that yours ask in turn. The addresses and logins in this post are placeholders, so replace them with your own. The Compose files are a clean example to start from, not a copy of mine.
 
 ## Secondary DNS doesn't mean standby
 
@@ -67,7 +67,7 @@ Start it from that folder:
 docker compose up -d
 ```
 
-Host networking lets AdGuard Home see real client addresses. If port 53 is already taken, which is common on Ubuntu, follow the fix in [AdGuard's Docker guide](https://adguard-dns.io/kb/adguard-home/docker/).
+Host networking lets AdGuard Home see real client addresses. If port 53 is already taken, which is common on Ubuntu, run `docker compose pull` and then follow the fix in [AdGuard's Docker guide](https://adguard-dns.io/kb/adguard-home/docker/). Pull first, because the fix points the machine at AdGuard Home for its own lookups before AdGuard Home is running.
 
 Open `http://192.168.1.10:3000` and finish the setup wizard, then do the same on `192.168.1.11`. The sync needs both installs finished. Note the web port you choose, because the sync tool has to use it. I've assumed you keep `3000`.
 
@@ -158,7 +158,7 @@ In the router's DHCP or LAN settings, enter both server addresses as DNS. Don't 
 
 Devices pick up the change when they renew their lease. Reconnecting usually does it.
 
-Check for a separate IPv6 DNS setting too. If the router advertises its own IPv6 address for DNS, [devices can bypass your filter](https://discourse.pi-hole.net/t/devices-bypassing-pihole-dns-filtering-with-ipv6/71803).
+Check for a separate IPv6 DNS setting too. If the router advertises its own IPv6 address for DNS, [devices can bypass your filter](https://discourse.pi-hole.net/t/devices-bypassing-pihole-dns-filtering-with-ipv6/71803), according to a Pi-hole forum thread.
 
 ## Step 6: Test DNS failover
 
@@ -191,7 +191,7 @@ For the slower case, shut the whole main machine down and try again.
 
 Never update both at once. There is a catch: for a while, the two run different versions. In November 2026, a 0.107.x main server [couldn't send its DNS settings to a 1.0.0 second server](https://github.com/bakito/adguardhome-sync/issues/1004). The fix came in [sync v0.10.0](https://github.com/bakito/adguardhome-sync/releases), so update the sync tool first. This is the order I'd suggest:
 
-1. Read the release notes and copy the `conf` folder on both servers. Going back from 1.0 to 0.107 needs the old file.
+1. Read the release notes and copy the `conf` folder on both servers, so you have the old settings if you need to go back.
 2. Update the sync tool, then pause it with `docker compose stop adguardhome-sync`.
 3. Change the image tag on the second server, then run:
 
