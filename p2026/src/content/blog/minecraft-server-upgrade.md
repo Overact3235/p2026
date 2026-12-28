@@ -1,7 +1,7 @@
 ---
 title: "Upgrading a Minecraft server without losing the world"
 description: "Backup first, then the Java container, then Paper: how I moved from 1.21.11 to 26.3."
-pubDate: 2026-12-28
+pubDate: 2026-11-17
 tags: ["minecraft", "docker", "self-hosting"]
 project: "mc-server"
 topic: "servers"
