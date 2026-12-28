@@ -13,6 +13,8 @@ interface Props {
   type?: 'website' | 'article';
   /** Publication date, used when type is 'article'. */
   pubDate?: Date;
+  /** Keep the page out of search results. Also drops its canonical URL. */
+  noindex?: boolean;
 }
 
 const {
@@ -22,6 +24,7 @@ const {
   titleSuffix = true,
   type = 'website',
   pubDate,
+  noindex = false,
 } = Astro.props;
 const fullTitle = titleSuffix ? `${title} · P2026` : title;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -55,10 +58,10 @@ const jsonLd = type === 'article' && pubDate
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     {type === 'article' && pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
-    <meta property="og:url" content={canonicalURL} />
+    {!noindex && <meta property="og:url" content={canonicalURL} />}
     <meta name="twitter:card" content="summary" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href={canonicalURL} />
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow'} />
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
     <link rel="alternate" type="application/rss+xml" title="P2026 Blog" href="/rss.xml" />
     {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
