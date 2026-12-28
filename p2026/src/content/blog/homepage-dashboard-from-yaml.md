@@ -1,7 +1,7 @@
 ---
 title: "Homepage dashboard setup with YAML in Git"
 description: "Set up Homepage from YAML in Git, without the Docker socket."
-pubDate: 2026-12-24
+pubDate: 2026-11-14
 tags: ["homepage", "self-hosting", "docker"]
 project: "home-lab"
 topic: "home-lab"
