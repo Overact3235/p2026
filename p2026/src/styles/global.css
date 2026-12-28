@@ -6,8 +6,9 @@
   --bg-alt: #efebe3;
   --ink: #1a1814;
   --ink-muted: #6b6457;
-  --ink-faint: #7a716a;
-  --amber: #b86e12;
+  --ink-faint: #6f675f;
+  --amber: #955708;
+  --ok: #166534;
   --amber-dim: rgba(184, 110, 18, 0.08);
   --rule: #ddd8cc;
   --serif: 'Lora', Georgia, serif;
@@ -26,6 +27,7 @@
   --ink-muted: #9e968a;
   --ink-faint: #8a8178;
   --amber: #d4891a;
+  --ok: #16a34a;
   --amber-dim: rgba(212, 137, 26, 0.1);
   --rule: #625d54;
   --now-bg: #c47a1e;
@@ -1269,7 +1271,7 @@ footer {
 }
 
 .badge-shipped {
-  color: #16a34a;
+  color: var(--ok);
 }
 
 .badge-building {
