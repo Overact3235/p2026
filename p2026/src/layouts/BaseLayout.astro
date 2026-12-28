@@ -8,10 +8,39 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  /** Set to false when the title already names the site. */
+  titleSuffix?: boolean;
+  type?: 'website' | 'article';
+  /** Publication date, used when type is 'article'. */
+  pubDate?: Date;
 }
 
-const { title, description = 'Project 2026 — personal tech log and project hub.', ogImage } = Astro.props;
+const {
+  title,
+  description = 'Project 2026 — personal tech log and project hub.',
+  ogImage,
+  titleSuffix = true,
+  type = 'website',
+  pubDate,
+} = Astro.props;
+const fullTitle = titleSuffix ? `${title} · P2026` : title;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+// Structured data for search engines. The site is anonymous on purpose, so the
+// author is the site itself: never add a Person or sameAs profile links here.
+const organization = { '@type': 'Organization', name: 'P2026', url: new URL('/', Astro.site).toString() };
+const jsonLd = type === 'article' && pubDate
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description,
+      datePublished: pubDate.toISOString(),
+      mainEntityOfPage: canonicalURL.toString(),
+      author: organization,
+      publisher: organization,
+    }).replaceAll('<', '\\u003c') // so text can never close the <script> tag
+  : undefined;
 ---
 
 <!doctype html>
@@ -20,16 +49,19 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title} · P2026</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta property="og:title" content={`${title} · P2026`} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
+    {type === 'article' && pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
     <meta property="og:url" content={canonicalURL} />
     <meta name="twitter:card" content="summary" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href={canonicalURL} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    <link rel="alternate" type="application/rss+xml" title="P2026 Blog" href="/rss.xml" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- IMPORTANT: theme flash prevention — must be in <head>, not body -->

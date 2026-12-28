@@ -5,12 +5,13 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  pubDate: Date;
 }
 
-const { title, description, ogImage } = Astro.props;
+const { title, description, ogImage, pubDate } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} ogImage={ogImage}>
+<BaseLayout title={title} description={description} ogImage={ogImage} type="article" pubDate={pubDate}>
   <div class="blog-layout">
     <!-- Main content -->
     <article class="blog-article">
