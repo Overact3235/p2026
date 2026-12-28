@@ -2,9 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5);
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = allPosts.slice(0, 5);
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -19,7 +19,7 @@ function formatPostDate(date: Date) {
 }
 ---
 
-<BaseLayout title="Home" description="Project 2026 — personal tech log and project hub.">
+<BaseLayout title="P2026: self-hosting and web build log" titleSuffix={false} description="Project 2026 — personal tech log and project hub.">
   <header class="hero">
     <div class="hero-content">
       <p class="hero-label">Project-2026</p>
@@ -27,7 +27,7 @@ function formatPostDate(date: Date) {
       <p class="hero-sub">A public dev log by a software engineer who documents everything. Self-hosting, networking, and the tools I ship — written as I build.</p>
       <div class="hero-meta">
         <div class="hero-stat">
-          <span class="hero-stat-num">{posts.length}</span>
+          <span class="hero-stat-num">{allPosts.length}</span>
           <span class="hero-stat-label">Posts</span>
         </div>
         <div class="hero-divider"></div>
