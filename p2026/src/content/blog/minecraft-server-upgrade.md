@@ -37,6 +37,24 @@ services:
 
 Change both at once and a failed start could be either one.
 
+## Before you start: check the target version
+
+Ask Paper's API whether the version is still supported, and which Java it needs:
+
+```bash
+curl -s https://fill.papermc.io/v3/projects/paper/versions/26.3 \
+  | jq '.version.support, .version.java.version'
+```
+
+Then confirm your container image can install it, without touching your world. `SETUP_ONLY` makes a throwaway container [download the server and stop](https://docker-minecraft-server.readthedocs.io/en/latest/configuration/misc-options/):
+
+```bash
+docker run --rm -e EULA=TRUE -e TYPE=PAPER -e VERSION=26.3 \
+  -e SETUP_ONLY=true itzg/minecraft-server:YYYY.M.P-java25
+```
+
+I also searched Paper's open issues for world corruption or data loss in the new version. One is worth knowing about: the storage migration [fails if the world folder is on a different filesystem](https://github.com/PaperMC/Paper/issues/14059) from the rest of the server. With a single `./minecraft` mount, as here, that doesn't apply.
+
 ## Step 1: Update the Java container
 
 Paper lists Java 21 as the minimum for 1.21.11, and Java 25 for 26.1 and later. The [image tag](https://docker-minecraft-server.readthedocs.io/en/latest/versions/java/) ends in the Java version, so check that before anything else. Mine was already on Java 25, so this step was only a newer release of the same image.
@@ -56,7 +74,18 @@ Wait for the `Done` line and join once. My old game version ran on the newer ima
 
 Check every plugin against the new version while the old one is still running. I removed ProtocolLib because it had no stable release for 26.2. Only TCPShield had used it, and TCPShield can use Paper's own handshake support instead.
 
-Restart on the old version after removing anything. If that breaks something, you'll know why.
+Here's where mine stood:
+
+| Plugin | 26.2 | 26.3 |
+|---|---|---|
+| Chunky | Listed as supported | Listed as supported |
+| VeinMiner | Listed as supported | Not listed, but it loads |
+| TCPShield | Not listed, but it loads | Not listed, but it loads |
+| ProtocolLib | No stable release, removed | Removed |
+
+"It loads" isn't the same as "it's supported". I accepted that for two small plugins, with a backup ready.
+
+Keep a copy of any plugin file you remove, then restart on the old version. If something breaks now, you'll know why. Mine was back up in about 15 seconds.
 
 ## Step 3: Take a cold backup
 
@@ -79,7 +108,14 @@ sudo tar -tzf backups/before-upgrade.tar.gz | grep 'level.dat$'
 sha256sum backups/before-upgrade.tar.gz > backups/before-upgrade.tar.gz.sha256
 ```
 
-You want `archive OK` and at least one `level.dat`. Copy the archive to another machine too. If you rotate old backups automatically, give this one a name the cleanup won't match.
+You want `archive OK` and at least one `level.dat`. Then check that nothing was left out. With the server still stopped, these two numbers should match:
+
+```bash
+sudo tar -tzf backups/before-upgrade.tar.gz | wc -l
+sudo find minecraft | wc -l
+```
+
+Mine matched, and so did the total size in bytes. Copy the archive to another machine too. If you rotate old backups automatically, give this one a name the cleanup won't match.
 
 ## Step 4: Change the game version
 
@@ -94,13 +130,23 @@ docker compose up -d mc
 docker compose logs -f mc
 ```
 
+`VERSION` pins the game version, not the Paper build. Each restart can still pick up a newer 26.2 build, which is how you get fixes. Set `PAPER_BUILD` too if you want it [fixed exactly](https://docker-minecraft-server.readthedocs.io/en/latest/types-and-platforms/server-types/paper/).
+
 Don't use `LATEST` here. With it, [a restart can upgrade the server](https://docker-minecraft-server.readthedocs.io/en/latest/versions/minecraft/), and that means converting your world with no fresh backup.
 
 If you deploy from Git, commit the new version right away. Otherwise the next deploy could start the old version on a converted world.
 
 ### What the first start looks like
 
-Coming from 1.21, Paper warns that the world storage needs migrating, waits 30 seconds, then converts it. That's expected. [Paper 26.1 changed the folder layout](https://papermc.io/news/26-1/), so the Nether and the End move inside the main world folder:
+Coming from 1.21, Paper stops and shows this once:
+
+```text
+[WorldFolderMigration] World storage migration is required during startup.
+[WorldFolderMigration] If you do not have a backup: interrupt the server now.
+[WorldFolderMigration] Continuing in 30 seconds...
+```
+
+That's expected, and it's your last chance to back out. [Paper 26.1 changed the folder layout](https://papermc.io/news/26-1/), so the Nether and the End move inside the main world folder:
 
 ```text
 Before                After
@@ -109,7 +155,10 @@ world_nether/         world/dimensions/minecraft/the_nether/
 world_the_end/        world/dimensions/minecraft/the_end/
 ```
 
-My first start on 26.2 took about 45 seconds, including that wait.
+My first start on 26.2 took about 45 seconds, including that wait. There were no errors. These warnings looked worrying but had been there on 1.21.11 too:
+
+- `sun.misc.Unsafe::arrayBaseOffset will be removed in a future release`: a Java 25 notice about a logging library.
+- `Advanced terminal features are not available in this environment`: normal in a container.
 
 ## Step 5: Check the world
 
@@ -123,11 +172,21 @@ Count the `.mca` files before the upgrade as well. They hold the world's chunks,
 
 New terrain only appears in chunks nobody has generated yet. If you pre-generated a large area, as I did, you have to travel past it.
 
+### Where the time went
+
+| | To 26.2 | To 26.3 |
+|---|---|---|
+| Stop, back up and check | about 3 min 20 s | about 3 min 25 s |
+| New version up and ready | about 1 min 20 s | about 1 min |
+| Folder migration | Yes | No |
+
+The backup and its checks took most of the downtime. The plugin restart before the first upgrade added about 45 seconds.
+
 ## Why I upgraded twice
 
-I had picked 26.2 in September, when 26.3 was still in alpha. By the time I ran the upgrade in November, 26.2 had just gone out of support. I finished the move I'd planned and checked, then repeated the steps for 26.3 the next day with a new backup.
+I had picked 26.2 in September, when 26.3 was still in alpha. By the time I ran the upgrade in November, 26.2 had just gone out of support. The server said so itself on its first start: "you are 2 releases behind the latest stable release". I finished the move I'd planned and checked, then repeated the steps for 26.3 the next day with a new backup.
 
-The second one was easier: no folder migration, and a first start of about 19 seconds. Next time I'll check which versions are supported on the day, not only when I write the plan.
+The second one was easier, with a first start of about 19 seconds. That's why the support check now comes first in this guide: run it on the day, not only when you write the plan.
 
 ## If you need to go back
 
