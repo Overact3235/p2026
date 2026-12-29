@@ -42,7 +42,9 @@ Don't read anything into 10 seconds against 15. That's one run each.
 
 Losing quorum was less dramatic than it sounds. The API was gone, but the pods that were already running kept running. When the servers came back, the cluster recovered by itself and no data was lost. What you lose in the meantime is control: you can't deploy, scale or change anything.
 
-I never got a five-server result. The servers didn't all become Ready within five minutes. The most likely cause is the host's `fs.inotify.max_user_instances` limit, which was 128. Containers share the host's kernel, so they share its limits too. The kind project, which also runs Kubernetes in Docker, [documents the same limit](https://kind.sigs.k8s.io/docs/user/known-issues/) as too low for clusters with many nodes.
+There's a catch, and I only found it when I reran the test on December 29 without agents. After the second stop, k3s on the last server exited and its container restarted. That took the test pod down with it, and the pod didn't come back until quorum did. In k3d a node is a container, so when k3s stops, everything on that node stops. On a normal install, [containers keep running when the k3s service stops](https://docs.k3s.io/upgrades/killall). I haven't tested quorum loss there yet.
+
+I never got a five-server result. The servers didn't all become Ready within five minutes. The most likely cause is the host's `fs.inotify.max_user_instances` limit, which was 128. Containers share the host's kernel, so they share its limits too. On the December 29 rerun, with other containers running on the same host, even three servers plus one agent failed to start. With two agents, the log said `too many open files`. The kind project, which also runs Kubernetes in Docker, [documents the same limit](https://kind.sigs.k8s.io/docs/user/known-issues/) as too low for clusters with many nodes.
 
 ## The mistake: restarting in the wrong order
 
@@ -56,23 +58,26 @@ For real servers, the takeaway is to give each one a fixed address.
 
 ## Try it yourself
 
-You need Docker, `kubectl` and [k3d](https://k3d.io/stable/#installation). The k3d docs suggest at least 2 cores and 4 GiB of RAM for multi-server clusters. I put this short version together from the docs and haven't run this exact listing from top to bottom, so don't skip the checks.
+You need Docker, `kubectl` and [k3d](https://k3d.io/stable/#installation). The k3d docs suggest at least 2 cores and 4 GiB of RAM for multi-server clusters. I ran these steps from top to bottom on December 29, 2026, with k3d 5.9.0.
 
-**1. Create three servers and two agents.** k3d also points `kubectl` at the new cluster.
+**1. Check the limit, then create three servers.** k3d also points `kubectl` at the new cluster.
 
 ```bash
-k3d cluster create quorum --servers 3 --agents 2
+sysctl fs.inotify.max_user_instances
+k3d cluster create quorum --servers 3
 kubectl config current-context
 kubectl wait --for=condition=Ready nodes --all --timeout=300s
 ```
 
+Three servers started for me with the limit at 128. If yours fail, or you want more nodes, raise it until the next reboot with `sudo sysctl fs.inotify.max_user_instances=1024`.
+
 The context should be `k3d-quorum`. If it isn't, run `kubectl config use-context k3d-quorum` before going on, or the next commands will hit a different cluster.
 
-**2. Start a pod on an agent and make a first write.**
+**2. Start a pod on the server that will stay up, and make a first write.**
 
 ```bash
 kubectl run web --image=nginx \
-  --overrides='{"apiVersion":"v1","spec":{"nodeName":"k3d-quorum-agent-0"}}'
+  --overrides='{"apiVersion":"v1","spec":{"nodeName":"k3d-quorum-server-0"}}'
 kubectl wait --for=condition=Ready pod/web --timeout=120s
 kubectl create configmap all-up
 ```
@@ -86,7 +91,9 @@ kubectl --request-timeout=10s get nodes
 kubectl --request-timeout=10s create configmap one-down
 ```
 
-**4. Stop a second server.** This write should fail.
+The stopped server may still say `Ready`, as mine did. Kubernetes takes a little while to notice.
+
+**4. Stop a second server.** This write should fail. Mine said `apiserver not ready`.
 
 ```bash
 k3d node stop k3d-quorum-server-1
@@ -94,13 +101,14 @@ sleep 25
 kubectl --request-timeout=10s create configmap two-down
 ```
 
-Now check the pod without going through the API, by asking the agent's container runtime:
+Now look for the pod without going through the API, by asking the last server's container runtime:
 
 ```bash
-docker exec k3d-quorum-agent-0 crictl ps --name web
+docker exec k3d-quorum-server-0 crictl ps --name web
+docker inspect -f '{{.RestartCount}}' k3d-quorum-server-0
 ```
 
-It should still be listed as `Running`.
+The list was empty for me and the restart count was 1. That's the catch described above.
 
 **5. Start them again, in creation order.** That means server 1 before server 2.
 
@@ -110,9 +118,10 @@ k3d node start k3d-quorum-server-2
 until kubectl --request-timeout=5s get --raw /readyz; do sleep 2; done
 kubectl create configmap recovered
 kubectl get configmaps
+kubectl get pod web
 ```
 
-You should see `all-up`, `one-down` and `recovered`. If the loop is still going after a few minutes, look at `docker logs k3d-quorum-server-1`.
+You should see `all-up`, `one-down` and `recovered`, and the pod running again with one restart. The API was ready after 19 seconds for me. Errors in the loop are normal until then. If it's still going after a few minutes, look at `docker logs k3d-quorum-server-1`.
 
 **6. Clean up.**
 
@@ -121,7 +130,7 @@ k3d cluster delete quorum
 k3d cluster list
 ```
 
-To see that a fourth server doesn't help, repeat everything with `--servers 4`. For five, check `sysctl fs.inotify.max_user_instances` on the host first.
+To see that a fourth server doesn't help, repeat everything with `--servers 4`. Raise the inotify limit first.
 
 ## Two more things I rehearsed
 
@@ -133,7 +142,7 @@ Quorum keeps the API alive, but two other pieces matter when a server goes away.
 
 ## What this doesn't prove
 
-- **It's one run per size.** The pass or fail results match etcd's maths. The recovery times are single measurements.
+- **It's one run per size,** plus the three-server rerun. The pass or fail results match etcd's maths. The recovery times are single measurements.
 - **Everything shared one kernel.** Stopping a container is a clean failure. I didn't test slow disks, a network split or a host losing power.
 - **It says nothing about five servers.** The table says five can lose two. I haven't seen it happen.
 - **Quorum isn't a backup.** Every server holds the same data, so a bad delete reaches all of them.
