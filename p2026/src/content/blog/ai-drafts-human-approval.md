@@ -3,7 +3,7 @@ title: "An AI blog writing workflow with human review"
 description: "How to let AI agents draft blog posts while a person checks facts and privacy."
 pubDate: 2026-11-27
 tags: ["ai-agents", "publishing", "github-actions"]
-project: "p2026"
+project: "content-agent-team"
 topic: "ai"
 draft: true
 ---
