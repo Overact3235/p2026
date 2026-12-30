@@ -5,7 +5,7 @@ pubDate: 2026-11-09
 tags: ["reverse-proxy", "networking", "self-hosting"]
 project: "home-lab"
 topic: "home-lab"
-draft: true
+draft: false
 ---
 
 You have a few self-hosted services on different ports and you want proper names and HTTPS. A reverse proxy does that: it takes every request and passes it to the right service. Any of the four popular ones can do the job. What differs is how you tell them what to do: fill in a form (Nginx Proxy Manager), edit a file (Caddy or plain nginx), or label your containers (Traefik).
