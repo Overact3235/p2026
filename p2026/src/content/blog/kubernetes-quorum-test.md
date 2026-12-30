@@ -3,6 +3,7 @@ title: "Three Kubernetes servers, not four: a quorum test"
 description: "I stopped Kubernetes servers one by one to see what a fourth adds."
 pubDate: 2026-12-29
 tags: ["kubernetes", "k3s", "self-hosting"]
+project: "kubernetes-lab"
 draft: true
 ---
 
