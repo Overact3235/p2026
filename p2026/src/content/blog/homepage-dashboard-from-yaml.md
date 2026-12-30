@@ -5,7 +5,7 @@ pubDate: 2026-11-14
 tags: ["homepage", "self-hosting", "docker"]
 project: "home-lab"
 topic: "home-lab"
-draft: true
+draft: false
 ---
 
 I've built a home-lab dashboard with [Homepage](https://gethomepage.dev/) in Docker Compose. Its config is a few YAML files in Git, plus a script that copies them into place. That means I can review and diff every change, and rebuild the dashboard from the repo. Two things are left out on purpose: the Docker socket, and any secrets in the files.
