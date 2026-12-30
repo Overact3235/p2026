@@ -5,7 +5,7 @@ pubDate: 2026-11-25
 tags: ["local-ai", "self-hosting", "benchmarks"]
 project: "local-ai-benchmarks"
 topic: "ai"
-draft: true
+draft: false
 ---
 
 Can a mini PC without a graphics card run a useful local LLM, or do you need to buy a GPU first? You can estimate the speed before installing anything, because on a machine like this, memory speed decides how fast a model answers. This post gives you the formula, a way to test it, and a way to decide whether the result is good enough.
