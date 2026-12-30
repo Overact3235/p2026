@@ -4,7 +4,7 @@ name: "Content agent team"
 description: "AI agents that research and draft articles, with a person approving everything published."
 date: 2026-12-23
 status: "building"
-draft: true
+draft: false
 stack: ["Claude Code", "Node.js", "GitHub"]
 ---
 

@@ -4,7 +4,7 @@ name: "Local AI benchmarks"
 description: "Measuring what language models can do on small machines without a graphics card."
 date: 2026-12-28
 status: "building"
-draft: true
+draft: false
 stack: ["llama.cpp", "Bash", "Python"]
 ---
 

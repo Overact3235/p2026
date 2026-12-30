@@ -4,7 +4,7 @@ name: "Kubernetes lab"
 description: "Practising cluster failures in containers before building a three-server cluster."
 date: 2026-12-06
 status: "building"
-draft: true
+draft: false
 stack: ["k3s", "k3d", "Docker", "Kustomize"]
 ---
 
