@@ -56,7 +56,14 @@ Geekbench 7 uses a new scale. Compare its scores only with other Geekbench 7 run
 sudo apt install 7zip
 ```
 
-**Blender Benchmark.** Download the Linux command-line launcher from [opendata.blender.org](https://opendata.blender.org) into `~/bench` and extract it. On a headless server, Blender also needs a few X11 and GL libraries, even though nothing is drawn on screen. Without them, it fails at "Warming up monster" with `Did not receive Benchmark JSON Data`:
+**Blender Benchmark.** Download the Linux command-line launcher (3.3.0) from Blender's servers. Newer versions are listed on [opendata.blender.org](https://opendata.blender.org).
+
+```bash
+wget https://download.blender.org/release/BlenderBenchmark2.0/launcher/benchmark-launcher-cli-3.3.0-linux.tar.gz
+tar xf benchmark-launcher-cli-3.3.0-linux.tar.gz
+```
+
+On a headless server, Blender also needs a few X11 and GL libraries, even though nothing is drawn on screen. Without them, it fails at "Warming up monster" with `Did not receive Benchmark JSON Data`:
 
 ```bash
 sudo apt-get install -y libxfixes3 libxi6 libsm6 libice6 libgl1
@@ -69,6 +76,8 @@ Then download a Blender version and the three standard scenes:
 ./benchmark-launcher-cli blender download 5.2.0
 ./benchmark-launcher-cli scenes download --blender-version 5.2.0 monster junkshop classroom
 ```
+
+My results below use Blender 5.2.0. `blender list` shows which other versions the launcher offers. Scores from different Blender versions aren't comparable, so pick one version and keep it for every run you want to compare.
 
 ## Step 3: Run everything five times
 
