@@ -5,7 +5,7 @@ pubDate: 2026-11-12
 tags: ["dependabot", "docker-compose", "self-hosting"]
 project: "home-lab"
 topic: "servers"
-draft: true
+draft: false
 ---
 
 If you run `latest` and get surprised, or you pin versions and then forget to update, this setup fixes both. I keep my Docker Compose files in Git and set up Dependabot to check them on a schedule. When a pinned image has a newer tag, it opens a pull request (PR). You read it, try it, merge it, then deploy. Nothing on the server changes until you act, and you don't have to watch release pages.
