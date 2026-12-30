@@ -5,7 +5,7 @@ pubDate: 2026-11-23
 tags: ["adguard-home", "networking", "self-hosting"]
 project: "home-lab"
 topic: "home-lab"
-draft: true
+draft: false
 ---
 
 If one AdGuard Home server answers DNS for your whole house, updating or rebooting it looks like an internet outage to everyone in it. The fix is a second server on different hardware. Installing it is the easy part. Keeping the two identical, and knowing what "secondary DNS" really means, takes more thought. This guide covers all three, plus a failover test.
