@@ -3,7 +3,7 @@ title: "Badges say you passed. Repos show your work"
 description: "Five ways to turn a home project into proof that other people can check."
 pubDate: 2026-12-29
 tags: ["documentation", "build-in-public", "open-source"]
-draft: true
+draft: false
 ---
 
 To turn a home project into proof, publish something a stranger can check without trusting you. That means the exact steps, the raw numbers, the reason behind a choice, or a change someone else reviewed.
