@@ -5,7 +5,7 @@ pubDate: 2026-11-17
 tags: ["minecraft", "docker", "self-hosting"]
 project: "mc-server"
 topic: "servers"
-draft: true
+draft: false
 ---
 
 In November I moved my [private Minecraft server](/blog/mc-server-launch) from Paper 1.21.11 to 26.2, and to 26.3 a day later. The world came through both times, with about five minutes of downtime each. This guide gives the steps, the checks after each one, and the way back if it goes wrong.
