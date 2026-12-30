@@ -3,6 +3,7 @@ title: "A llama.cpp default made my local model slower"
 description: "Turning off llama.cpp weight repacking made some models read prompts up to 85% faster."
 pubDate: 2026-12-29
 tags: ["llm", "llama-cpp", "benchmarks"]
+project: "local-ai-benchmarks"
 draft: true
 ---
 
