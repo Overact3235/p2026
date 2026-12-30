@@ -3,6 +3,7 @@ title: "Local AI on a small server: the wait"
 description: "Timing gpt-oss-20b on a four-core server without a graphics card, using real chat questions."
 pubDate: 2026-12-29
 tags: ["llm", "vps", "self-hosting"]
+project: "local-ai-benchmarks"
 draft: true
 ---
 
