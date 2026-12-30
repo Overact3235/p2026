@@ -162,7 +162,7 @@ If a secret has already been pushed, [revoke or rotate it first](https://docs.gi
 
 ## Be plain about AI help
 
-If AI did part of the work, say which part, and what you checked yourself. On this site, agents draft articles, drafts go through an automated privacy scan, and a human approves everything that gets published.
+If AI did part of the work, say which part, and what you checked yourself. On this site, agents draft articles under my direction, and each draft goes through an automated privacy scan before it's published.
 
 A useful note is specific: "An AI tool drafted this script. I ran it on a clean virtual machine, and the output is below." Only write that if you did it. "AI-assisted" on its own tells the reader nothing about what was tested.
 
