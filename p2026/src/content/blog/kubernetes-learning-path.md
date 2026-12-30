@@ -3,6 +3,7 @@ title: "Learning Kubernetes when you already run Compose"
 description: "Seven hands-on stages from Docker Compose to a three-node cluster, each with a finish line."
 pubDate: 2026-12-29
 tags: ["kubernetes", "k3s", "self-hosting"]
+project: "kubernetes-lab"
 draft: true
 ---
 
