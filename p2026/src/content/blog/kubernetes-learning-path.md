@@ -4,7 +4,7 @@ description: "Seven hands-on stages from Docker Compose to a three-node cluster,
 pubDate: 2026-12-29
 tags: ["kubernetes", "k3s", "self-hosting"]
 project: "kubernetes-lab"
-draft: true
+draft: false
 ---
 
 If you already run Docker Compose, start with a throwaway cluster on your own machine. Deploy one small app, break it on purpose, and only then build something you intend to keep.
