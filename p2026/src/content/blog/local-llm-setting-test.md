@@ -42,7 +42,7 @@ The difference also showed up through `llama-server`. With Qwen3.5 2B Q4_K_M and
 
 ## Test it on your own machine
 
-These steps are for a Debian or Ubuntu machine running models on the CPU. You need a model in GGUF format already downloaded.
+These steps are for a Debian or Ubuntu machine running models on the CPU. You need a model in GGUF format already downloaded. I ran the commands on December 30, 2026, in a clean Ubuntu 26.04 container with a small Qwen3.5 0.8B model.
 
 Build the same version I tested:
 
@@ -79,17 +79,17 @@ The tool's normal table shows averages. The JSON output keeps every repetition, 
 jq -r '"\(if .n_prompt > 0 then "read" else "write" end)  repack=\(.repack)  median=\(.samples_ts | sort | .[length/2|floor])"' repack.jsonl
 ```
 
-That prints four lines: reading and writing, with repacking on and off. Then reverse the order with `--repack 0,1` and run it again. If the winner changes, you're measuring something else, such as heat or background load.
+That prints four lines: reading and writing, with repacking on (`true`) and off (`false`). Then reverse the order with `--repack 0,1` and run it again. If the winner changes, you're measuring something else, such as heat or background load.
 
 ### Use the result
 
 If "off" wins, start the server with the flag:
 
 ```bash
-./build/bin/llama-server -m "$MODEL" -t 4 --no-repack
+./build/bin/llama-server -m "$MODEL" -t 4 --port 8080 --no-repack
 ```
 
-In a second terminal, send it a long prompt and see how long reading took:
+The `--port` matters, because this build listens on 9931 by default. In a second terminal, send it a long prompt and see how long reading took:
 
 ```bash
 PROMPT="$(yes 'The quick brown fox jumps over the lazy dog.' | head -n 50 | tr '\n' ' ')"
