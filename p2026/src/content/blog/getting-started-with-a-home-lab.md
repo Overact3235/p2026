@@ -5,7 +5,7 @@ pubDate: 2026-11-20
 tags: ["home-lab", "self-hosting", "dns"]
 project: "home-lab"
 topic: "home-lab"
-draft: true
+draft: false
 ---
 
 You have one spare mini PC or old laptop and a forum-length list of things to install. Start with the boring parts: a Git repo, DNS, remote access, names, and uptime checks. They make everything after them easier. Skip the platforms until a real problem asks for one. This is a suggested order, not the only one.
