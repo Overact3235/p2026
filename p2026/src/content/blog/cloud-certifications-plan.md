@@ -3,7 +3,7 @@ title: "First cloud and Kubernetes certifications: a plan"
 description: "Comparing entry cloud and Kubernetes exams by cost and format, with a project for each."
 pubDate: 2026-12-29
 tags: ["certifications", "kubernetes", "cloud"]
-draft: true
+draft: false
 ---
 
 If you already run containers, CI and a few small servers, I'd take these in this order:
