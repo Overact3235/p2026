@@ -6,8 +6,9 @@
   --bg-alt: #efebe3;
   --ink: #1a1814;
   --ink-muted: #6b6457;
-  --ink-faint: #7a716a;
-  --amber: #b86e12;
+  --ink-faint: #6f675f;
+  --amber: #955708;
+  --ok: #166534;
   --amber-dim: rgba(184, 110, 18, 0.08);
   --rule: #ddd8cc;
   --serif: 'Lora', Georgia, serif;
@@ -26,6 +27,7 @@
   --ink-muted: #9e968a;
   --ink-faint: #8a8178;
   --amber: #d4891a;
+  --ok: #16a34a;
   --amber-dim: rgba(212, 137, 26, 0.1);
   --rule: #625d54;
   --now-bg: #c47a1e;
@@ -155,7 +157,7 @@ a:hover {
 
 strong {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 em {
@@ -212,6 +214,34 @@ ol {
 
 li {
   margin-bottom: 0.4rem;
+}
+
+/* ── Focus and skip link ─────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* <main> only takes focus as the skip link's target, so it needs no ring */
+main:focus-visible {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 /* ── Layout ──────────────────────────────────────────────────────── */
@@ -724,6 +754,42 @@ footer {
   line-height: 1.7;
 }
 
+/* Tables */
+.prose table {
+  width: 100%;
+  margin: 1.5rem 0 2rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th,
+.prose td {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--bg-alt);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* Small screens: the table scrolls inside itself, so the page never does */
+@media (max-width: 600px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose th:not(:first-child),
+  .prose td:not(:first-child) {
+    min-width: 8rem;
+  }
+}
+
 /* Prose overrides — keep headings ink-colored, serif */
 .prose h1,
 .prose h2,
@@ -1233,7 +1299,7 @@ footer {
 }
 
 .badge-shipped {
-  color: #16a34a;
+  color: var(--ok);
 }
 
 .badge-building {
@@ -1551,5 +1617,24 @@ footer {
     flex-direction: column;
     gap: 0.75rem;
     align-items: flex-start;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

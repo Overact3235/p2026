@@ -2,9 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5);
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = allPosts.slice(0, 5);
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -19,7 +19,7 @@ function formatPostDate(date: Date) {
 }
 ---
 
-<BaseLayout title="Home" description="Project 2026 — personal tech log and project hub.">
+<BaseLayout title="P2026: self-hosting and web build log" titleSuffix={false} description="Project 2026 — personal tech log and project hub.">
   <header class="hero">
     <div class="hero-content">
       <p class="hero-label">Project-2026</p>
@@ -27,7 +27,7 @@ function formatPostDate(date: Date) {
       <p class="hero-sub">A public dev log by a software engineer who documents everything. Self-hosting, networking, and the tools I ship — written as I build.</p>
       <div class="hero-meta">
         <div class="hero-stat">
-          <span class="hero-stat-num">{posts.length}</span>
+          <span class="hero-stat-num">{allPosts.length}</span>
           <span class="hero-stat-label">Posts</span>
         </div>
         <div class="hero-divider"></div>
@@ -43,7 +43,7 @@ function formatPostDate(date: Date) {
       </div>
       <div class="cta-strip">
         <a href="/rss.xml" class="cta-rss" aria-label="Subscribe via RSS feed">⊕ Subscribe via RSS</a>
-        <a href="/about" class="cta-about">About the builder →</a>
+        <a href="/about/" class="cta-about">About the builder →</a>
       </div>
     </div>
 
@@ -56,15 +56,15 @@ function formatPostDate(date: Date) {
 └─────────────┘</div>
   </header>
 
-  <main class="content">
+  <div class="content">
     <section class="section">
       <div class="section-header reveal">
         <h2 class="section-title">Recent blog posts</h2>
-        <a href="/blog" class="section-link">All posts →</a>
+        <a href="/blog/" class="section-link">All posts →</a>
       </div>
       <div class="post-list">
         {posts.map(post => (
-          <a class="post-row reveal" href={`/blog/${post.id}`}>
+          <a class="post-row reveal" href={`/blog/${post.id}/`}>
             <span class="post-date" set:html={formatPostDate(post.data.pubDate)}></span>
             <div class="post-info">
               <p class="post-title">{post.data.title}</p>
@@ -78,11 +78,11 @@ function formatPostDate(date: Date) {
     <section class="section">
       <div class="section-header reveal">
         <h2 class="section-title">Projects</h2>
-        <a href="/projects" class="section-link">All projects →</a>
+        <a href="/projects/" class="section-link">All projects →</a>
       </div>
       <div class="project-list">
         {projects.map(project => (
-          <a class="project-row reveal" href={`/projects/${project.id}`}>
+          <a class="project-row reveal" href={`/projects/${project.id}/`}>
             <div class="project-left">
               <p class="project-name">{project.data.name}</p>
               <p class="project-desc">{project.data.description}</p>
@@ -95,5 +95,5 @@ function formatPostDate(date: Date) {
         ))}
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>

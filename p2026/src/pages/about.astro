@@ -15,12 +15,11 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft))
       <div class="cv-actions">
         <a href="https://github.com/Overact3235/p2026" class="btn-secondary" target="_blank" rel="noopener" aria-label="Open the P2026 repository on GitHub">View source ↗</a>
         <a href="mailto:contact@p2026.xyz" class="btn-secondary" aria-label="Email contact@p2026.xyz">Email</a>
-        <!-- <a href="https://linkedin.com" class="btn-secondary" target="_blank" rel="noopener" aria-label="LinkedIn profile (opens in new tab)">LinkedIn ↗</a> -->
       </div>
     </div>
   </header>
 
-  <main class="content">
+  <div class="content">
 
     <!-- SKILLS -->
     <section class="section" aria-labelledby="skills-heading">
@@ -135,7 +134,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft))
       </div>
 
       {projects.map(project => (
-        <a class="project-row hover-row reveal" href={`/projects/${project.id}`}>
+        <a class="project-row hover-row reveal" href={`/projects/${project.id}/`}>
           <div class="project-left">
             <p class="project-name">{project.data.name}</p>
             <p class="project-desc">{project.data.description}</p>
@@ -159,18 +158,11 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft))
         <span class="contact-value">github.com</span>
       </a>
 
-      <!--
-      <a href="https://linkedin.com" class="contact-row hover-row reveal" target="_blank" rel="noopener">
-        <span class="contact-label">LinkedIn</span>
-        <span class="contact-value">linkedin.com/in/...</span>
-      </a>
-      -->
-
       <a href="mailto:contact@p2026.xyz" class="contact-row hover-row reveal">
         <span class="contact-label">Email</span>
         <span class="contact-value">contact@p2026.xyz</span>
       </a>
     </section>
 
-  </main>
+  </div>
 </BaseLayout>

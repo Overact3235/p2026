@@ -14,16 +14,19 @@ export async function GET(context: { site?: URL }) {
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
   const site = context.site ?? new URL('https://p2026.xyz');
-  const channelLink = new URL('/blog', site).toString();
+  const channelLink = new URL('/blog/', site).toString();
 
   const items = posts.map((post) => {
-    const url = new URL(`/blog/${post.id}`, site).toString();
+    const url = new URL(`/blog/${post.id}/`, site).toString();
+    // Feed readers identify posts by guid, so it keeps its original form with
+    // no trailing slash. Changing it would show every old post as new.
+    const guid = new URL(`/blog/${post.id}`, site).toString();
 
     return `
       <item>
         <title>${escapeXml(post.data.title)}</title>
         <link>${url}</link>
-        <guid>${url}</guid>
+        <guid>${guid}</guid>
         <pubDate>${post.data.pubDate.toUTCString()}</pubDate>
         <description>${escapeXml(post.data.description)}</description>
       </item>`;
