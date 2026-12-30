@@ -10,6 +10,8 @@ This is how to get a performance baseline for a VPS that you can compare against
 
 Why five runs? On a shared VPS, other tenants use the same physical cores. On mine, the Geekbench 7 multi-core score moved 31% between two runs taken minutes apart. A single run can land anywhere in that range, so on its own it tells you very little.
 
+**Update, December 2026:** I've since run the same tests on a second server. See [how the two compare](/blog/second-vps-benchmark/), including why I had to rerun this one.
+
 ## What you'll run
 
 | Benchmark | Measures | Time per run | Results |
