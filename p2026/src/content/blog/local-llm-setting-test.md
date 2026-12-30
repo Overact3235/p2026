@@ -4,7 +4,7 @@ description: "Turning off llama.cpp weight repacking made some models read promp
 pubDate: 2026-12-29
 tags: ["llm", "llama-cpp", "benchmarks"]
 project: "local-ai-benchmarks"
-draft: true
+draft: false
 ---
 
 If you run a language model on a CPU with llama.cpp, try it once with `--no-repack`. On my machine, that one flag made three of the six model files I tested read prompts 44% to 85% faster. Two didn't change, and one got slower, so this is a setting to test, not one to switch off everywhere.
