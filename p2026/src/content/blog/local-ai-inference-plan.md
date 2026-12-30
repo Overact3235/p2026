@@ -3,12 +3,14 @@ title: "Estimate local LLM speed on a mini PC"
 description: "Estimate tokens per second from memory speed before buying a GPU, plus a test plan."
 pubDate: 2026-11-25
 tags: ["local-ai", "self-hosting", "benchmarks"]
-project: "home-lab"
+project: "local-ai-benchmarks"
 topic: "ai"
 draft: true
 ---
 
 Can a mini PC without a graphics card run a useful local LLM, or do you need to buy a GPU first? You can estimate the speed before installing anything, because on a machine like this, memory speed decides how fast a model answers. This post gives you the formula, a way to test it, and a way to decide whether the result is good enough.
+
+**Update, December 2026:** I've now run two tests of my own. One [timed a model on a small server](/blog/local-llm-on-a-small-vps/), and the other [found a default setting that slowed some models down](/blog/local-llm-setting-test/). The rest of this post is the plan as I wrote it in November.
 
 I'm going to try local inference (running a model on your own hardware) soon, and a mini PC is the likely candidate. This is a plan, not a result. None of it is running yet. The closest I've come is running a very small model once with Docker Model Runner on a small VPS without a GPU, to see how the tool works. It answered a prompt and I removed it.
 
