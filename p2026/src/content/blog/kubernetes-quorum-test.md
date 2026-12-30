@@ -4,7 +4,7 @@ description: "I stopped Kubernetes servers one by one to see what a fourth adds.
 pubDate: 2026-12-29
 tags: ["kubernetes", "k3s", "self-hosting"]
 project: "kubernetes-lab"
-draft: true
+draft: false
 ---
 
 If you want a small Kubernetes cluster that survives losing a server, run three servers. A fourth doesn't let you lose any more of them. In my test, three servers and four servers both kept working with one down, and both lost the API with two down.
