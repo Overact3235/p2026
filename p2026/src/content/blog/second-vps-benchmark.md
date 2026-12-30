@@ -1,0 +1,90 @@
+---
+title: "Newer VPS, fewer cores: which is faster?"
+description: "Two servers, the same tests on the same day, and a different winner for each job."
+pubDate: 2026-12-30
+tags: ["vps", "benchmarks", "self-hosting"]
+draft: false
+---
+
+My second VPS has a newer processor but fewer cores than my first. I ran the same tests on both on the same day. The older server won at rendering, 7-Zip was close to a tie, and the newer one was clearly faster at running local AI models.
+
+So "which VPS is faster?" has no single answer here. It depends on whether your work can use every core.
+
+## The two servers
+
+| | First VPS | Second VPS |
+|---|---|---|
+| Virtual cores | 6 | 4 |
+| Memory | 12 GB | 16 GB |
+| Processor | Hidden, shows a generic AMD EPYC name | AMD EPYC, Zen 4 |
+| Newer AI-friendly instructions (AVX-512) | No | Yes |
+
+I [benchmarked the first one in November](/blog/vps-benchmarks-medians/), before I had the second. That post has the full method and script: five runs of each test, compared by median. I ran Geekbench 6 and 7 again too, but those scores aren't in this post yet.
+
+## A fair comparison needed a rerun
+
+My first idea was to compare the new server with November's numbers. That would have given the wrong answer.
+
+In November, the first VPS was running a Minecraft server. The second was nearly idle. So I stopped Minecraft, with nobody online, and ran everything again.
+
+| First VPS, median of five | November, Minecraft running | December, Minecraft stopped |
+|---|---|---|
+| 7-Zip | 19,917 MIPS | 24,754 MIPS |
+| Blender, three scenes added up | 46.5 samples/min | 53.4 samples/min |
+
+That's 24% and 15% higher. Against the November figures, the new server would have looked 20% faster at 7-Zip. Against the December ones, it's 3% slower.
+
+I can't say Minecraft caused all of that. The tests ran eight weeks apart, and other customers on the same hardware may have been quieter. But it's a good reason not to compare a busy server with an idle one.
+
+## All cores working: the older server holds up
+
+Both servers, same day, median of five. Higher is better. The spread is the gap between the highest and lowest run, as a share of the lowest.
+
+| Test | First VPS, 6 cores | Second VPS, 4 cores |
+|---|---|---|
+| 7-Zip 26.00 | 24,754 MIPS (spread 16%) | 23,950 MIPS (spread 13%) |
+| Blender 5.2.0, three scenes added up | 53.4 samples/min (spread 5%) | 45.6 samples/min (spread 8%) |
+
+The 3% gap in 7-Zip is well inside the spread, so I'd call it a tie. Blender isn't: the slowest run on the first server beat the fastest run on the second.
+
+Divide by the number of cores and the picture flips. The newer server did 45% more 7-Zip work and 28% more Blender work per core. That's a rough measure, since a virtual core isn't always a whole physical one, but it shows what the newer processor brings.
+
+## Local AI: the newer server wins
+
+I also ran two sizes of the same language model, Qwen3.5 in 4B and 9B, with llama.cpp. "Reading" is taking in your prompt and "writing" is producing the answer. Each server used all its cores.
+
+| Test, tokens per second | First VPS | Second VPS | Second is faster by |
+|---|---|---|---|
+| 4B, reading | 46.8 | 62.4 | 33% |
+| 4B, reading, repacking off | 55.5 | 93.3 | 68% |
+| 4B, writing | 11.8 | 15.5 | 31% |
+| 9B, reading | 24.5 | 34.7 | 42% |
+| 9B, reading, repacking off | 28.5 | 55.2 | 94% |
+| 9B, writing | 6.8 | 9.2 | 35% |
+
+Four cores beat six in every row. The newer instructions are a likely reason for the reading speeds, and memory speed usually matters most for writing. I didn't test either cause on its own.
+
+The "repacking off" rows use a llama.cpp setting I [tested earlier on another machine](/blog/local-llm-setting-test/). Turning it off made reading faster on both of these servers too, and much more so on the newer one. Writing got a little slower, so it suits long prompts with short answers.
+
+## A zero that doesn't mean much
+
+I logged CPU steal during every run. That's the share of time your server wanted the processor and the host gave it to someone else.
+
+The second VPS reported between 0.4% and 6.2%. The two 7-Zip runs with the most steal were also its two slowest.
+
+The first VPS reported exactly 0% in every run, even though its 7-Zip results still moved by 16%. A provider can leave steal unreported, so a zero may only mean you can't see it. The spread between runs tells you more.
+
+## Which one I'd use for what
+
+- **Work that uses every core**, such as rendering or compressing large files: the six-core server, or a tie.
+- **Local AI models:** the newer server, by a clear margin.
+- **Several small services at once:** either. Memory is more likely to run out first, and the newer one has more.
+
+If you're choosing a VPS, don't stop at the core count or the processor's age. Run something close to your real work on both, on the same day, under the same load.
+
+## What this doesn't show
+
+- **It's one server of each kind.** Another customer's server on the same plan could land on busier hardware.
+- **The first server wasn't empty.** Its other small services kept running, though they used very little.
+- **It's a single evening.** I'd want runs on other days before trusting small differences.
+- **I didn't compare disk or network speed.** For many websites, those matter more than any of this.
