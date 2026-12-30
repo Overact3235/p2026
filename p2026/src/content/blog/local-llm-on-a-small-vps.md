@@ -4,7 +4,7 @@ description: "Timing gpt-oss-20b on a four-core server without a graphics card, 
 pubDate: 2026-12-29
 tags: ["llm", "vps", "self-hosting"]
 project: "local-ai-benchmarks"
-draft: true
+draft: false
 ---
 
 A 20-billion-parameter model does run on a small rented server with no graphics card. But when I asked it real questions, a short one took 36 seconds to start answering at medium reasoning. A long paste took more than 14 minutes.
@@ -70,7 +70,7 @@ I read the answers by hand and didn't score them. These errors stood out:
 
 ## Try it with your own prompts
 
-You need an x64 Linux server with 16 GB of memory, most of it free, and about 13 GB of disk space. The commands assume Ubuntu.
+You need an x64 Linux server with 16 GB of memory, most of it free, and about 13 GB of disk space. The commands assume Ubuntu. I checked these steps against the llama.cpp docs, but I haven't run this exact listing from start to finish. My own test used a different script with the same settings.
 
 **1. Install llama.cpp.** This uses a prebuilt CPU version, build b13793. Newer ones are on the [releases page](https://github.com/ggml-org/llama.cpp/releases).
 
