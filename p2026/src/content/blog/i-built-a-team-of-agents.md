@@ -5,7 +5,7 @@ pubDate: 2026-11-30
 tags: ["ai", "agents", "claude-code"]
 project: "content-agent-team"
 topic: "ai"
-draft: false
+draft: true
 ---
 
 Part of this site is now run by a team of AI agents, each one a separate Claude Code process. Agents read my private infrastructure notes, keep an internal roadmap and draft articles. I set the direction and approve everything that gets published. The interesting part isn't how many agents there are. It's what each one isn't allowed to do.
