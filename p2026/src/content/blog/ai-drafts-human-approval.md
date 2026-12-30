@@ -5,7 +5,7 @@ pubDate: 2026-11-27
 tags: ["ai-agents", "publishing", "github-actions"]
 project: "content-agent-team"
 topic: "ai"
-draft: true
+draft: false
 ---
 
 If you want AI agents to write for your site, you probably have two worries: publishing nonsense, and publishing something private. This post is a workflow you can copy that lowers both risks. Give each agent one job, pass plain files between them, check for private details before you push, and keep a person on the publish button.
