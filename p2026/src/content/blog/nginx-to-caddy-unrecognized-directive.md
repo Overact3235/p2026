@@ -4,7 +4,7 @@ description: "Why Caddy rejects pasted nginx lines, how to find them, and what t
 pubDate: 2026-12-31
 tags: ["caddy", "nginx", "reverse-proxy"]
 project: "home-lab"
-draft: true
+draft: false
 ---
 
 Caddy's `unrecognized directive` error usually means there's a line of nginx config in a file Caddy is reading. Open the file and line named in the error, not necessarily your Caddyfile, and replace that line with the Caddy version from the table below.
