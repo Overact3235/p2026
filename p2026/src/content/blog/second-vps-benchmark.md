@@ -6,7 +6,7 @@ tags: ["vps", "benchmarks", "self-hosting"]
 draft: false
 ---
 
-My second VPS has a newer processor but fewer cores than my first. I ran the same tests on both on the same day. The older server won at rendering, 7-Zip was close to a tie, and the newer one was clearly faster at running local AI models.
+My second VPS has a newer processor but fewer cores than my first. I ran the same tests on both on the same day. The older server won at rendering, and two other all-core tests were close to a tie. The newer one was clearly faster on a single core and at running local AI models.
 
 So "which VPS is faster?" has no single answer here. It depends on whether your work can use every core.
 
@@ -19,7 +19,7 @@ So "which VPS is faster?" has no single answer here. It depends on whether your 
 | Processor | Hidden, shows a generic AMD EPYC name | AMD EPYC, Zen 4 |
 | Newer AI-friendly instructions (AVX-512) | No | Yes |
 
-I [benchmarked the first one in November](/blog/vps-benchmarks-medians/), before I had the second. That post has the full method and script: five runs of each test, compared by median. I ran Geekbench 6 and 7 again too, but those scores aren't in this post yet.
+I [benchmarked the first one in November](/blog/vps-benchmarks-medians/), before I had the second. That post has the full method and script: five runs of each test, compared by median. I ran Geekbench 7 again too, but those scores aren't in this post yet.
 
 ## A fair comparison needed a rerun
 
@@ -31,8 +31,10 @@ In November, the first VPS was running a Minecraft server. The second was nearly
 |---|---|---|
 | 7-Zip | 19,917 MIPS | 24,754 MIPS |
 | Blender, three scenes added up | 46.5 samples/min | 53.4 samples/min |
+| Geekbench 6.7.1 single-core | 1000 | 1185 |
+| Geekbench 6.7.1 multi-core | 3297 | 4478 |
 
-That's 24% and 15% higher. Against the November figures, the new server would have looked 20% faster at 7-Zip. Against the December ones, it's 3% slower.
+That's between 15% and 36% higher. Against the November figures, the new server would have looked 20% faster at 7-Zip. Against the December ones, it's 3% slower.
 
 I can't say Minecraft caused all of that. The tests ran eight weeks apart, and other customers on the same hardware may have been quieter. But it's a good reason not to compare a busy server with an idle one.
 
@@ -43,13 +45,24 @@ Both servers, same day, median of five. Higher is better. The spread is the gap 
 | Test | First VPS, 6 cores | Second VPS, 4 cores |
 |---|---|---|
 | 7-Zip 26.00 | 24,754 MIPS (spread 16%) | 23,950 MIPS (spread 13%) |
+| Geekbench 6.7.1 multi-core | 4478 (spread 18%) | 4421 (spread 11%) |
 | Blender 5.2.0, three scenes added up | 53.4 samples/min (spread 5%) | 45.6 samples/min (spread 8%) |
 
-The 3% gap in 7-Zip is well inside the spread, so I'd call it a tie. Blender isn't: the slowest run on the first server beat the fastest run on the second.
+The gaps in 7-Zip (3%) and Geekbench (1%) are well inside the spread, so I'd call both a tie. Blender isn't: the slowest run on the first server beat the fastest run on the second.
 
 Divide by the number of cores and the picture flips. The newer server did 45% more 7-Zip work and 28% more Blender work per core. That's a rough measure, since a virtual core isn't always a whole physical one, but it shows what the newer processor brings.
 
-## Local AI: the newer server wins
+## One core working: the newer server wins
+
+| Test | First VPS | Second VPS |
+|---|---|---|
+| Geekbench 6.7.1 single-core | 1185 (spread 9%) | 1463 (spread 3%) |
+
+That's 23% faster, and the slowest run on the newer server beat the fastest on the older one. This matters for work that can't be split up, which includes a lot of everyday server software.
+
+It's still low for this kind of processor. The published Zen 4 results in [my November post](/blog/vps-benchmarks-medians/) range from 1621 to 1976. I don't know why mine is lower. On a shared server, the usual suspects are busy neighbours and lower clock speeds when the whole machine is loaded.
+
+## Local AI: the newer server wins again
 
 I also ran two sizes of the same language model, Qwen3.5 in 4B and 9B, with llama.cpp. "Reading" is taking in your prompt and "writing" is producing the answer. Each server used all its cores.
 
@@ -77,6 +90,7 @@ The first VPS reported exactly 0% in every run, even though its 7-Zip results st
 ## Which one I'd use for what
 
 - **Work that uses every core**, such as rendering or compressing large files: the six-core server, or a tie.
+- **Work that runs on one core at a time:** the newer server.
 - **Local AI models:** the newer server, by a clear margin.
 - **Several small services at once:** either. Memory is more likely to run out first, and the newer one has more.
 
