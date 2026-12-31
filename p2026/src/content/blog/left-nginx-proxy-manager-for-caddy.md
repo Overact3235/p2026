@@ -4,7 +4,7 @@ description: "Why I swapped a proxy UI for a text file, and what I miss."
 pubDate: 2026-12-31
 tags: ["caddy", "nginx-proxy-manager", "reverse-proxy"]
 project: "home-lab"
-draft: true
+draft: false
 ---
 
 I moved from Nginx Proxy Manager (NPM) to Caddy because I wanted my reverse proxy configured as code, in a repo. That makes it faster to add a site, and it means the deployment can be automated and validated.
