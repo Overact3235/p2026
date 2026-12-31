@@ -53,7 +53,7 @@ Both servers, same day, median of five. Higher is better. The spread is the gap 
 | Geekbench 7.0.0 multi-core | 5250 (spread 12%) | 4903 (spread 5%) |
 | Blender 5.2.0, three scenes added up | 53.4 samples/min (spread 5%) | 45.6 samples/min (spread 8%) |
 
-The gaps in 7-Zip (3%) and Geekbench 6 (1%) are well inside the spread, so I'd call both a tie. Geekbench 7 gives the first server a 7% lead, though the two sets of runs overlap. Blender isn't: the slowest run on the first server beat the fastest run on the second.
+The gaps in 7-Zip (3%) and Geekbench 6 (1%) are well inside the spread, so I'd call both a tie. Geekbench 7 gives the first server a 7% lead, though the two sets of runs overlap. Blender is a clear win: the slowest run on the first server beat the fastest run on the second.
 
 Divide by the number of cores and the picture flips. The second server did 45% more 7-Zip work and 28% more Blender work per core. That's a rough measure, since a virtual core isn't always a whole physical one.
 

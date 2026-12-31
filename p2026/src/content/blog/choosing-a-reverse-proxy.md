@@ -21,7 +21,7 @@ This post helps you pick one, shows what setting up each style involves, and end
 | add and remove containers all the time | Traefik | your setup rarely changes |
 | already know nginx, or need unusual rules | nginx | you expected built-in wildcard certificates |
 
-I ran Nginx Proxy Manager (NPM) first and replaced it with Caddy. I didn't write down why, so I won't use the move as an argument. Caddy now runs on a small VPS in front and on a home server. The Traefik and plain nginx parts come from their documentation.
+I ran Nginx Proxy Manager (NPM) first and [replaced it with Caddy](/blog/left-nginx-proxy-manager-for-caddy/). I wanted the proxy configured as code in a repo, so I could automate changes and check them before they go live. I do miss the UI. Caddy now runs on a small VPS in front and on a home server. The Traefik and plain nginx parts come from their documentation.
 
 The examples below are also assembled from the docs, and I haven't run these exact files. `example.com` and everything under it is a placeholder.
 
@@ -136,7 +136,20 @@ Put the token in a `.env` file beside it, and keep that file out of Git. It need
 }
 ```
 
-Both sites reuse the wildcard certificate, and any other name gets its connection dropped.
+Both sites reuse the wildcard certificate, and any other name gets its connection dropped. If Caddy says `module not registered`, it's still running the standard image. Here's [the full fix](/blog/caddy-dns-module-not-registered/).
+
+### Or skip public certificates at home
+
+If a name never leaves your house, Caddy can sign its own certificate:
+
+```caddyfile
+grafana.home.arpa {
+	tls internal
+	reverse_proxy grafana:3000
+}
+```
+
+There's no DNS token and nothing in the public logs. The catch is that every device has to [trust Caddy's root certificate](https://caddyserver.com/docs/automatic-https#local-https), or browsers show a warning. That's fine for two laptops and tedious for a house full of phones and TVs. Your own DNS also has to answer for the name.
 
 ### Validate the Caddyfile, then reload
 
@@ -146,6 +159,8 @@ My Caddy config lives in Git and is validated before it's loaded. With the setup
 docker compose exec -w /etc/caddy caddy caddy validate
 docker compose exec -w /etc/caddy caddy caddy reload
 ```
+
+Back up the `/data` volume as well as the config. It holds your certificates and, if you use `tls internal`, the root certificate your devices trust.
 
 Reload, don't restart. If the new config fails to load, [the old one stays active](https://caddyserver.com/docs/command-line). The same docs say `validate` can occasionally reject a good config next to a running instance, because some modules need exclusive access to a resource. Reload is the final word.
 
@@ -228,6 +243,8 @@ For `whoami`, add a proxy host with:
 
 NPM must [share a Docker network](https://nginxproxymanager.com/advanced-config/) with the service. The static page needs its own web server container and a second proxy host.
 
+NPM also does two things that take more work in Caddy: [access lists and TCP/UDP streams](https://nginxproxymanager.com/guide/), both set up in the same UI. Standard Caddy only handles HTTP, so forwarding something like a game server needs a plugin.
+
 I think this is the easiest start of the four. The settings live in a database, though, which makes changes harder to review or copy than a text file.
 
 Run 2.17.0 or later and keep the admin page on port 81 private. Several security holes were published in 2026, including [unlimited login attempts](https://cveawg.mitre.org/api/cve/CVE-2026-102334) in versions up to 2.16.0. If yours is updated, private and working, I see no need to move.
@@ -238,9 +255,10 @@ nginx has extensive documentation and fine control. Older comparisons say it can
 
 ## Switch reverse proxies without breaking things
 
-I ran Caddy next to the old proxy and compared the two until they behaved the same. Several things went wrong. Two are worth knowing about:
+I ran Caddy next to the old proxy and compared the two until they behaved the same. Several things went wrong. Three are worth knowing about:
 
-- **Services with the same name in two Compose files clashed**, and the wrong container was stopped. Compose groups containers by [project name](https://docs.docker.com/compose/how-tos/project-name/), so give each file its own `name:`.
+- **Services with the same name in two Compose files clashed**, and [the wrong container was stopped](/blog/docker-compose-same-service-name/). Give each file its own `name:`.
+- **Pages redirected forever**, because something in front of Caddy already handled HTTPS. [An `http://` prefix fixes it](/blog/caddy-redirect-loop/).
 - **The test proxy couldn't be reached** until it joined the right Docker network.
 
 To do the same with the Caddy setup above:
