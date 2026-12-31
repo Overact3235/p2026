@@ -4,7 +4,7 @@ description: "Standard Caddy has no DNS provider modules. Build an image that in
 pubDate: 2026-12-31
 tags: ["caddy", "docker", "dns"]
 project: "home-lab"
-draft: true
+draft: false
 ---
 
 The standard Caddy build has no DNS provider modules, so `dns cloudflare` in your Caddyfile points at code that isn't there. Build Caddy with your provider's module, or remove the `dns` line if you don't need the DNS challenge.
