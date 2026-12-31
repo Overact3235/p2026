@@ -6,7 +6,7 @@ tags: ["vps", "benchmarks", "self-hosting"]
 draft: false
 ---
 
-My second VPS has four cores and my first has six. I ran the same tests on both on the same day. The six-core server won at rendering, and two other all-core tests were close to a tie. The four-core one was clearly faster on a single core and at running local AI models.
+My second VPS has four cores and my first has six. I ran the same tests on both on the same day. The six-core server won at rendering, and the other all-core tests were close. The four-core one was clearly faster on a single core and at running local AI models.
 
 **Correction, December 31, 2026:** this post first said the second server had a newer processor. It doesn't. The first server hides its processor's name, and a closer look showed that both are the same generation. [How I found out](#the-hidden-processor) is below.
 
@@ -21,7 +21,7 @@ So "which VPS is faster?" has no single answer here. It depends on whether your 
 | Processor | Name hidden, but Zen 4 or later | AMD EPYC, Zen 4 |
 | AI-friendly instructions (AVX-512) available | No, switched off by the host | Yes |
 
-I [benchmarked the first one in November](/blog/vps-benchmarks-medians/), before I had the second. That post has the full method and script: five runs of each test, compared by median. I ran Geekbench 7 again too, but those scores aren't in this post yet.
+I [benchmarked the first one in November](/blog/vps-benchmarks-medians/), before I had the second. That post has the full method and script: five runs of each test, compared by median.
 
 ## A fair comparison needed a rerun
 
@@ -35,8 +35,10 @@ In November, the first VPS was running a Minecraft server. The second was nearly
 | Blender, three scenes added up | 46.5 samples/min | 53.4 samples/min |
 | Geekbench 6.7.1 single-core | 1000 | 1185 |
 | Geekbench 6.7.1 multi-core | 3297 | 4478 |
+| Geekbench 7.0.0 single-core | 941 | 1077 |
+| Geekbench 7.0.0 multi-core | 3550 | 5250 |
 
-That's between 15% and 36% higher. Against the November figures, the second server would have looked 20% faster at 7-Zip. Against the December ones, it's 3% slower.
+That's between 14% and 48% higher. Against the November figures, the second server would have looked 20% faster at 7-Zip. Against the December ones, it's 3% slower.
 
 I can't say Minecraft caused all of that. The tests ran eight weeks apart, and other customers on the same hardware may have been quieter. But it's a good reason not to compare a busy server with an idle one.
 
@@ -48,9 +50,10 @@ Both servers, same day, median of five. Higher is better. The spread is the gap 
 |---|---|---|
 | 7-Zip 26.00 | 24,754 MIPS (spread 16%) | 23,950 MIPS (spread 13%) |
 | Geekbench 6.7.1 multi-core | 4478 (spread 18%) | 4421 (spread 11%) |
+| Geekbench 7.0.0 multi-core | 5250 (spread 12%) | 4903 (spread 5%) |
 | Blender 5.2.0, three scenes added up | 53.4 samples/min (spread 5%) | 45.6 samples/min (spread 8%) |
 
-The gaps in 7-Zip (3%) and Geekbench (1%) are well inside the spread, so I'd call both a tie. Blender isn't: the slowest run on the first server beat the fastest run on the second.
+The gaps in 7-Zip (3%) and Geekbench 6 (1%) are well inside the spread, so I'd call both a tie. Geekbench 7 gives the first server a 7% lead, though the two sets of runs overlap. Blender isn't: the slowest run on the first server beat the fastest run on the second.
 
 Divide by the number of cores and the picture flips. The second server did 45% more 7-Zip work and 28% more Blender work per core. That's a rough measure, since a virtual core isn't always a whole physical one.
 
@@ -59,10 +62,11 @@ Divide by the number of cores and the picture flips. The second server did 45% m
 | Test | First VPS | Second VPS |
 |---|---|---|
 | Geekbench 6.7.1 single-core | 1185 (spread 9%) | 1463 (spread 3%) |
+| Geekbench 7.0.0 single-core | 1077 (spread 5%) | 1360 (spread 5%) |
 
-That's 23% faster, and the slowest run on the second server beat the fastest on the first. This matters for work that can't be split up, which includes a lot of everyday server software.
+That's 23% faster in Geekbench 6 and 26% in Geekbench 7. In both, the slowest run on the second server beat the fastest on the first. The two versions use different scales, so only compare scores along a row. This matters for work that can't be split up, which includes a lot of everyday server software.
 
-It's still low for this kind of processor. The published Zen 4 results in [my November post](/blog/vps-benchmarks-medians/) range from 1621 to 1976. I don't know why mine is lower. On a shared server, the usual suspects are busy neighbours and lower clock speeds when the whole machine is loaded.
+The Geekbench 6 score is still low for this kind of processor. The published Zen 4 results in [my November post](/blog/vps-benchmarks-medians/) range from 1621 to 1976. I don't know why mine is lower. On a shared server, the usual suspects are busy neighbours and lower clock speeds when the whole machine is loaded.
 
 ## Local AI: the second server wins again
 
