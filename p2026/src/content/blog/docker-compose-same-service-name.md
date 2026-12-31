@@ -4,7 +4,7 @@ description: "Two Compose files in one folder share a project, so matching servi
 pubDate: 2026-12-31
 tags: ["docker-compose", "docker", "self-hosting"]
 project: "home-lab"
-draft: true
+draft: false
 ---
 
 If starting one Docker Compose file stopped a container from another, both files are probably in the same project and use the same service name. Put a different `name:` at the top of the test file and Compose will treat it as a separate stack.
