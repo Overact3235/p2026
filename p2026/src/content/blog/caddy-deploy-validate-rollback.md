@@ -4,7 +4,7 @@ description: "A tested script that formats, validates and reloads a Caddyfile, t
 pubDate: 2026-12-31
 tags: ["caddy", "docker", "deployment"]
 project: "home-lab"
-draft: true
+draft: false
 ---
 
 To deploy a Caddyfile safely, run `caddy fmt`, then `caddy validate`, back up the live file, run `caddy reload`, and request a real page. If the reload or the page fails, put the backup back and reload again.
