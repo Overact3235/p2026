@@ -4,7 +4,7 @@ description: "Why Caddy redirects forever behind an HTTPS proxy, and how an http
 pubDate: 2026-12-31
 tags: ["caddy", "reverse-proxy", "self-hosting"]
 project: "home-lab"
-draft: true
+draft: false
 ---
 
 If Caddy loops behind a proxy that already handles HTTPS, put `http://` in front of the domain in your Caddyfile and reload. Caddy then answers the proxy's plain HTTP requests instead of redirecting them.
