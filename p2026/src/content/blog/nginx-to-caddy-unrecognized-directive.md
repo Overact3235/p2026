@@ -78,6 +78,7 @@ This version validates:
 {
 	servers {
 		trusted_proxies static 192.0.2.0/24
+		trusted_proxies_strict
 	}
 }
 
@@ -93,7 +94,7 @@ example.com {
 Two details from the [options docs](https://caddyserver.com/docs/caddyfile/options#trusted-proxies):
 
 - Caddy reads the address from `X-Forwarded-For` by default. If your nginx config had `real_ip_header` set to something else, look at `client_ip_headers`.
-- If the proxy in front appends to `X-Forwarded-For`, they recommend adding `trusted_proxies_strict`, because a visitor can fake the leftmost address.
+- Keep `trusted_proxies_strict` if the proxy in front appends to `X-Forwarded-For`. It's off by default, and without it Caddy believes the leftmost address, which a visitor can fake. In my test, a faked address got past the `@blocked` rule without that line and got a 403 with it.
 
 ## Unlearn three nginx habits
 
