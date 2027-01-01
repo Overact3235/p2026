@@ -47,9 +47,15 @@ users:
     groups: sudo, users
     sudo: ALL=(ALL) NOPASSWD:ALL
     lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... you@laptop
 ```
 
-`lock_passwd: true` means the user has no password at all, so key-based SSH is the only way in. Most providers put the SSH key you chose when ordering on the root account. You'll copy it to your user in step 4.
+Replace the last line with your own public key, the contents of a file like `~/.ssh/id_ed25519.pub`. It isn't a secret. Never paste the private key.
+
+`lock_passwd: true` locks the user's password, so key-based SSH is the only way in. Most providers put the SSH key you chose when ordering on the root account only. Your new user needs its own copy before you block root, or nobody can log in.
+
+I used to copy root's key across with `runcmd`. Then a provider's own cloud-init config replaced my `runcmd`, and the copy never ran. Putting the key here means it's added when the user is created.
 
 ## Step 2: Install packages
 
@@ -75,7 +81,6 @@ write_files:
     permissions: '0644'
     content: |
       Port 2222
-      PermitRootLogin no
       PasswordAuthentication no
       MaxAuthTries 5
       MaxSessions 3
@@ -83,6 +88,8 @@ write_files:
 ```
 
 Pick your own port. A non-standard port doesn't stop a determined attacker, but it removes most of the automated noise from your logs.
+
+Blocking root isn't in this file yet. That waits for step 4, once your user's key is in place.
 
 ## Step 4: Apply the SSH settings in runcmd
 
@@ -92,19 +99,22 @@ runcmd:
   - systemctl disable --now ssh.socket
   - systemctl enable --now ssh.service
 
-  # Copy the provider's key from root to your user
-  - mkdir -p /home/youruser/.ssh
-  - cp /root/.ssh/authorized_keys /home/youruser/.ssh/authorized_keys
-  - chown -R youruser:youruser /home/youruser/.ssh
-  - chmod 700 /home/youruser/.ssh
-  - chmod 600 /home/youruser/.ssh/authorized_keys
+  # Block root login, but only if your user has a valid key
+  - |
+    if ssh-keygen -l -f /home/youruser/.ssh/authorized_keys; then
+      echo 'PermitRootLogin no' > /etc/ssh/sshd_config.d/10-no-root.conf
+    else
+      echo 'No valid key for youruser, so root login was left alone'
+    fi
 
-  # Remove the provider's SSH drop-in, then reload
+  # Remove the provider's SSH drop-in, then restart
   - rm -f /etc/ssh/sshd_config.d/50-cloud-init.conf
   - systemctl restart ssh
 ```
 
-Two of these lines are there because things went wrong for me.
+**The key check.** `ssh-keygen -l` fails if the file is missing or has no valid key in it, including if you forgot to replace the example key. In that case root login is left as the provider set it, so you can still get in with root's key and fix it. It can't tell whether you pasted the wrong key, so test the login as soon as the server is up.
+
+The other two parts are there because things went wrong for me.
 
 **The SSH socket.** On Ubuntu 24.04, SSH is started by a systemd socket that listens on port 22. Changing `Port` in the config isn't enough on its own. Disabling the socket and running `ssh.service` directly makes sshd read its port from the config, like it used to.
 
@@ -141,7 +151,7 @@ Two lessons from running this for almost a year:
   - ufw --force enable
 ```
 
-Allow your SSH port before you enable the firewall, and make it the last thing in `runcmd`. If anything before it fails, you can still get in to find out why. Firewall rules get their own post in this series.
+Allow your SSH port before you enable the firewall, and make it the last thing in `runcmd`. A failed command doesn't stop the ones after it, so the firewall still turns on if an earlier step broke. Before you order, find your provider's rescue system or web console. That's the way back in if SSH stops working. Firewall rules get their own post in this series.
 
 ## Step 7: Validate it before you use it
 
@@ -151,7 +161,13 @@ Check the file on your own machine before pasting it anywhere:
 cloud-init schema --config-file cloud-init.yml
 ```
 
-After the first boot, check that cloud-init finished, and read its output if it didn't:
+After the first boot, log in as your new user on your new port:
+
+```bash
+ssh -p 2222 youruser@your-server-ip
+```
+
+Then check that cloud-init finished, and read its output if it didn't:
 
 ```bash
 cloud-init status --long
