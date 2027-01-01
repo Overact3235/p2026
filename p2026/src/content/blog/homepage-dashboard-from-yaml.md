@@ -8,11 +8,17 @@ topic: "home-lab"
 draft: false
 ---
 
-I've built a home-lab dashboard with [Homepage](https://gethomepage.dev/) in Docker Compose. Its config is a few YAML files in Git, plus a script that copies them into place. That means I can review and diff every change, and rebuild the dashboard from the repo. Two things are left out on purpose: the Docker socket, and any secrets in the files.
-
-This post explains those decisions and gives you an example to start from. The example adds a read-only config mount, which is a pattern from Homepage's source and other people's reports, not something I'm describing from my own setup.
+I've built a home-lab dashboard with [Homepage](https://gethomepage.dev/) in Docker Compose. The config is a few YAML files in Git, and a script copies them into place. I tried adding a Docker socket proxy and took it out again, because no tile needed it.
 
 All names and addresses below are placeholders (`example.com`, `192.168.1.10`). Swap in your own.
+
+## Why no Docker socket or socket proxy
+
+The Docker socket is the file programs use to control Docker on the host. Homepage can use it to show whether each container is running. A socket proxy sits in between and allows only some requests.
+
+The minimum permission for container status also allowed reading every container's environment. Homepage's [documented proxy setup](https://gethomepage.dev/configs/docker/) uses `CONTAINERS=1` and `POST=0`, so it can only read. But in the [Docker Engine API spec](https://raw.githubusercontent.com/moby/moby/master/api/swagger.yaml), the inspect response includes `Config.Env`: every container's environment variables, including other apps' secrets.
+
+So I don't get container status, which is a big reason people choose Homepage. For my tiles, the app's own API already says whether the app is up.
 
 ## The Homepage config folder
 
@@ -89,48 +95,16 @@ services:
     ports:
       - "192.168.1.10:3000:3000"      # bind to the LAN address only
     volumes:
-      - /srv/homepage/config:/app/config:ro
+      - /srv/homepage/config:/app/config
     environment:
       HOMEPAGE_ALLOWED_HOSTS: dash.example.com,192.168.1.10:3000
-      LOG_TARGETS: stdout            # otherwise it tries to write /app/config/logs
       HOMEPAGE_VAR_ADGUARD_USER: ${HOMEPAGE_VAR_ADGUARD_USER:?missing}
       HOMEPAGE_VAR_ADGUARD_PASSWORD: ${HOMEPAGE_VAR_ADGUARD_PASSWORD:?missing}
-    # No /var/run/docker.sock mount, and no socket proxy.
-    #
-    # What container status would cost:
-    #   Option A: mount /var/run/docker.sock. Homepage must then run as root
-    #     (or in the docker group). Homepage's docs call that "not the
-    #     recommended method of integration".
-    #   Option B: a socket proxy (e.g. tecnativa/docker-socket-proxy) with
-    #     CONTAINERS=1, POST=0. That still allows GET on container inspect,
-    #     whose response includes Config.Env: every container's environment
-    #     variables, including other apps' secrets.
-    #   Plus a docker.yaml entry and server:/container: keys on each service.
-    #   Every tile here already gets status from the app's own API, so neither
-    #   option buys anything.
 ```
 
 `${VAR:?missing}` makes Compose [stop with an error](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) if the variable is unset or empty. The values come from your shell or from a `.env` file next to `compose.yaml`. Compose reads the whole `.env`, but only the two named variables reach the container. Keep `.env` out of Git.
 
 `HOMEPAGE_ALLOWED_HOSTS` has been [required since v1.0](https://gethomepage.dev/installation/) for anything other than `localhost:3000`. The docs say it "may need port". If you get a host validation error, check the log for the exact host string and add that. Don't set it to `*`.
-
-## Why no Docker socket or socket proxy
-
-The Docker socket is the file programs use to control Docker on the host. Homepage can use it to show whether each container is running. A socket proxy sits in between and allows only some requests.
-
-I tried a socket proxy and then removed it. No tile needed it. And the minimum permission for container status also allowed reading every container's environment. Homepage's [documented proxy setup](https://gethomepage.dev/configs/docker/) uses `CONTAINERS=1` and `POST=0`, so it can only read. But in the [Docker Engine API spec](https://raw.githubusercontent.com/moby/moby/master/api/swagger.yaml), the inspect response includes `Config.Env`. So read-only access still exposes everything I'd been careful to keep out of the YAML.
-
-The trade-off is real. Container status is a big reason people choose Homepage, and I'm giving it up. For my tiles, the app's own API already says whether the app is up.
-
-## Mounting the config read-only: three catches
-
-These come from Homepage's source code and other people's reports, so test them on your own version.
-
-1. **Every skeleton file must exist.** Skeleton files are Homepage's default configs. On load, it [copies in any that are missing](https://raw.githubusercontent.com/gethomepage/homepage/main/src/utils/config/config.js) and exits if the copy fails. On a `:ro` mount, that means an `EROFS` (read-only file system) error and a dead container. One fix users report is to commit empty stubs for `docker.yaml`, `kubernetes.yaml`, `proxmox.yaml`, `custom.css` and `custom.js`. Check the [skeleton directory](https://github.com/gethomepage/homepage/tree/main/src/skeleton) for the version you pin, in case the list has changed.
-2. **Logs need another target.** By default, Homepage writes logs to `config/logs`. Hence `LOG_TARGETS: stdout`.
-3. **PUID/PGID can trigger a `chown`.** These variables set the user the container runs as. The entrypoint runs as root by default and skips `chown`. If you set a non-zero PUID, `chown` the host directory to that user first so the entrypoint has nothing to change.
-
-Mount the directory, not single files. Users report that a single-file bind mount keeps serving the old copy after the file is replaced.
 
 ## The script that copies config into place
 
@@ -142,10 +116,9 @@ Save this as `sync-homepage.sh` next to the `config` folder and make it executab
 set -euo pipefail
 src="$(dirname "$0")/config"; dst="/srv/homepage/config"
 dry=""; [[ "${1:-}" == "--dry-run" ]] && dry="echo"
-for f in settings services widgets bookmarks docker kubernetes proxmox; do
+for f in settings services widgets bookmarks; do
   $dry install -m 0644 "$src/$f.yaml" "$dst/$f.yaml"
 done
-for f in custom.css custom.js; do $dry install -m 0644 "$src/$f" "$dst/$f"; done
 grep -rhoE '\{\{HOMEPAGE_(VAR|FILE)_[A-Z0-9_]+\}\}' "$src" | sort -u   # vars to supply
 ```
 
@@ -153,14 +126,7 @@ The last line prints every placeholder the YAML uses. Compare that list against 
 
 ## Deploying it
 
-From the repo directory, create the stubs once and commit them:
-
-```bash
-touch config/docker.yaml config/kubernetes.yaml config/proxmox.yaml config/custom.css config/custom.js
-echo '# Intentionally empty. No Docker integration; see compose.yaml for why.' > config/docker.yaml
-```
-
-Then create the target directory, preview the sync, run it, and start the container:
+From the repo directory, create the target directory, preview the sync, run it, and start the container:
 
 ```bash
 sudo mkdir -p /srv/homepage/config
@@ -169,19 +135,11 @@ sudo ./sync-homepage.sh
 docker compose up -d
 ```
 
-Reports differ on whether YAML edits apply on a page refresh. Restarting the container after each sync is the safe default.
-
-## Checking the mount is read-only
-
 Open `http://192.168.1.10:3000`. Each tile should load its data, with the wiki tile as a plain link.
 
-Then confirm the mount really is read-only. Docker's [bind-mount docs](https://docs.docker.com/engine/storage/bind-mounts/) say `:ro` is ignored when bind mounts are used "with services", so don't take it on trust:
+You'll find extra files in `/srv/homepage/config` afterwards. Homepage [copies in a default](https://raw.githubusercontent.com/gethomepage/homepage/main/src/utils/config/config.js) for any config file that's missing, and writes its logs there too, so the folder has to stay writable.
 
-```bash
-docker inspect homepage
-```
-
-Under `Mounts`, the `/app/config` entry should show `"RW": false`.
+Reports differ on whether YAML edits apply on a page refresh. Restarting the container after each sync is the safe default.
 
 ## Before you expose it or turn on login
 
@@ -193,5 +151,3 @@ Two published security holes show why the version matters:
 - An [earlier advisory](https://github.com/gethomepage/homepage/security/advisories/GHSA-669x-4pg4-w24r) covered client-chosen requests sent upstream with the widget's stored credentials attached. It's fixed in 2.2.0.
 
 Pin the version, and still read the [release notes](https://github.com/gethomepage/homepage/releases) and update.
-
-Read the v2 [MCP endpoint](https://gethomepage.dev/configs/mcp/) docs before you turn it on.
