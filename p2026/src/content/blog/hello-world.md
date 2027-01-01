@@ -25,4 +25,4 @@ Starting fresh with a year as a container felt right. Goals, constraints, a buil
 
 ---
 
-If you're here, you probably know me. But if you stumbled in — welcome. Stick around.
+If you stumbled in, welcome. Stick around.

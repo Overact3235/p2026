@@ -225,8 +225,6 @@ It uses the same ports as the Caddy example, so run one or the other. The same t
 
 For two services, that's a lot of text. It pays off when containers come and go, because a new service brings its own route. The cost is that Traefik needs the Docker API, and [its Docker provider docs](https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/) call unrestricted access a security concern: someone who breaks into Traefik might reach the host.
 
-I evaluated a tool that sets up public routes from container labels and didn't adopt it. My names rarely change, so it would add parts without saving work.
-
 These styles are defaults, not walls. Traefik can also read routes from files, and a [third-party plugin](https://github.com/lucaslorentz/caddy-docker-proxy) gives Caddy labels.
 
 ## Nginx Proxy Manager: fill in a form
@@ -251,7 +249,7 @@ Run 2.17.0 or later and keep the admin page on port 81 private. Several security
 
 ## Plain nginx: full control
 
-nginx has extensive documentation and fine control. Older comparisons say it can't get certificates itself, but there is now an [official ACME module](https://nginx.org/en/docs/http/ngx_http_acme_module.html), available as a separate package. (ACME is the protocol for requesting certificates automatically.) It doesn't cover wildcards or the DNS challenge. I'd pick nginx if I already knew it well.
+nginx has extensive documentation and fine control. Older comparisons say it can't get certificates itself, but there is now an [official ACME module](https://nginx.org/en/docs/http/ngx_http_acme_module.html), available as a separate package. (ACME is the protocol for requesting certificates automatically.) It doesn't cover wildcards or the DNS challenge.
 
 ## Switch reverse proxies without breaking things
 

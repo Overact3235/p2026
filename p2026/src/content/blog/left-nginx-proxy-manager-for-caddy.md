@@ -79,9 +79,9 @@ docker compose exec -w /etc/caddy caddy caddy reload
 
 Today my changes go through a pull request and an automated deploy. I wrote up [how to validate and roll back a Caddy deploy](/blog/caddy-deploy-validate-rollback/) separately.
 
-## Four things broke on the way
+## What broke on the way
 
-In November 2025 I ran Caddy next to the old proxy as a test, until it behaved the same. Getting there took four fixes.
+In November 2025 I ran Caddy next to the old proxy as a test, until it behaved the same. These are some of the things that went wrong.
 
 **A test stopped a live container.** Two Compose setups had a service with the same name, and starting one stopped the other. See [why the same service name can stop a container](/blog/docker-compose-same-service-name/).
 
