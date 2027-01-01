@@ -8,9 +8,9 @@ topic: "servers"
 draft: false
 ---
 
-If you run `latest` and get surprised, or you pin versions and then forget to update, this setup fixes both. I keep my Docker Compose files in Git and set up Dependabot to check them on a schedule. When a pinned image has a newer tag, it opens a pull request (PR). You read it, try it, merge it, then deploy. Nothing on the server changes until you act, and you don't have to watch release pages.
+I keep my Docker Compose files in Git and set up Dependabot to check them on a schedule. When a pinned image has a newer tag, it opens a pull request (PR). Nothing on the server changes until you merge it and deploy.
 
-This post covers the config, how to check that it works, what Dependabot misses, and a checklist for each PR. Repository names, paths, image tags and the registry URL below are placeholders. They are not my real setup.
+The repository names, paths and image tags below are placeholders.
 
 ## Why Dependabot instead of Watchtower or Renovate
 
@@ -78,7 +78,7 @@ Replace `X.Y.Z` with a current Caddy release tag from Docker Hub, and check the 
 
 Name the files `compose.yaml`. Dependabot only scans file names it recognises, and [reports differ on which `docker-compose-*.yml` variants match](https://github.com/dependabot/dependabot-core/issues/12134). Write each tag literally in the file. One public report says images pulled in through Compose `include:` are missed.
 
-After a deploy, I run a script that checks what's running against the versions in the Compose files. It reads them from the files themselves, so a bump is a one-line change and there's no second list to drift. The script is specific to my setup, so I've left it out.
+After a deploy, I run a script that checks what's running against the versions in the Compose files. It reads them from the files themselves, so a bump is a one-line change and there's no second list to drift.
 
 ## The dependabot.yml for Docker Compose
 
@@ -131,21 +131,6 @@ A few details from the [options reference](https://docs.github.com/en/code-secur
 - **Grouping is optional.** With this config, minor and patch bumps arrive together as one PR. Majors still come one PR each, and Postgres majors don't come at all. Without grouping, each image bump is its own PR. That's easier to try as a single change, but you review more PRs. By default Dependabot keeps at most five version-update PRs open per entry.
 - **The second entry covers the actions in your workflows.** If you pin to a commit SHA, it [updates the version comment on the same line](https://blog.github.com/changelog/2022-10-31-dependabot-now-updates-comments-in-github-actions-workflows-referencing-action-versions/): `uses: actions/checkout@<full-commit-sha> # v7.0.1`.
 
-### Private registries need credentials
-
-Images in a private registry get no PRs unless you [give Dependabot credentials](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/configuring-access-to-private-registries-for-dependabot). Add a top-level block, then `registries: ["my-registry"]` under the `docker-compose` entry:
-
-```yaml
-registries:
-  my-registry:
-    type: docker-registry
-    url: https://registry.example.com
-    username: bot
-    password: ${{secrets.MY_REGISTRY_PASSWORD}}
-```
-
-Images on ghcr.io authenticate automatically.
-
 ## Check which Compose files Dependabot found
 
 Commit the file, then go to **Insights → Dependency graph → Dependabot**. Open the ⋯ menu next to the package manager to see [which files it monitors](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/list-configured-dependencies). Both `compose.yaml` files should be listed. I haven't confirmed that the `/stacks/*` glob expands for `docker-compose` in particular, so this check matters. If a file is missing, list each stack directory explicitly.
@@ -164,16 +149,11 @@ Also check that `postgres` matches the official image in the ignore rule. On any
 
 Two tag quirks are also worth knowing. Suffixes must match, so `-alpine` only moves to `-alpine`. If a tag carries a build hash, Dependabot doesn't compare the hash, so check that one by hand.
 
-## What a Dependabot PR looks like
+## Review, test and deploy one PR
 
-It comes from `dependabot[bot]` with the `dependencies` label. A single update is titled like "Bump caddy from X.Y.Z-alpine to … in /stacks/web". The diff is one `image:` line. The body links release notes only if the image publishes the `org.opencontainers.image.source` label. Many self-hosted app images don't, so you often end up on the project's release page anyway. If you have a workflow that runs on pull requests, it runs on this one too.
-
-## Checklist: review, test, merge and deploy one PR
-
-1. **Read the diff.** Is it one `image:` line with the same suffix? If there's a hash in the tag, check it against the release page. A grouped PR has one line per image.
-2. **Read the release notes** for every version between old and new. Look for breaking changes, migrations, and renamed env vars or volume paths.
-3. **Major version or a database? Stop.** Take a backup and plan the migration separately. Postgres majors change the [on-disk format](https://www.postgresql.org/docs/current/upgrading.html). The official image also moved its volume path in 18, so a 17→18 bump is not one line.
-4. **Try it on a copy.** Use a test host, or a throwaway Compose project with a copy of the volume:
+1. Read the release notes for every version between old and new. Look for breaking changes, migrations, and renamed env vars or volume paths.
+2. If it's a major version or a database, stop. Take a backup and plan the migration separately. Postgres majors change the [on-disk format](https://www.postgresql.org/docs/current/upgrading.html). The official image also moved its volume path in 18, so a 17→18 bump is not one line.
+3. Try it on a copy. Use a test host, or a throwaway Compose project with a copy of the volume:
 
    ```bash
    docker compose pull
@@ -181,8 +161,7 @@ It comes from `dependabot[bot]` with the `dependencies` label. A single update i
    ```
 
    Check the logs and the app.
-5. **Merge** in the GitHub UI or with `gh pr merge`. [`@dependabot merge` was removed in January 2026](https://blog.github.com/changelog/2026-01-27-changes-to-github-dependabot-pull-request-comment-commands/).
-6. **Deploy.** Merging alone doesn't change the server. If you deploy by hand, run this on the server in the stack directory:
+4. Merge and deploy. Merging alone doesn't change the server. If you deploy by hand, run this on the server in the stack directory:
 
    ```bash
    git pull
@@ -190,10 +169,4 @@ It comes from `dependabot[bot]` with the `dependencies` label. A single update i
    docker compose up -d
    ```
 
-7. **Check.** The container is healthy, the logs are clean, and the running image matches the file:
-
-   ```bash
-   docker compose images
-   ```
-
-8. **Know the rollback.** Revert the commit and redeploy. For a database major version, a revert won't undo the migration. Only the backup will.
+To roll back, revert the commit and redeploy. A revert won't undo a database migration, so for that you need the backup.
