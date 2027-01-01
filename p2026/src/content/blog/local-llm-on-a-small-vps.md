@@ -68,9 +68,53 @@ I read the answers by hand and didn't score them. These errors stood out:
 - It claimed Llama 2 would run at 200 to 300 tokens per second on one core. The 12 GB model I was using wrote at 15 or less on four.
 - Asked which model was best at sorting, it picked by speed rather than accuracy.
 
+## How far to trust these numbers
+
+I ran each question once per setting, so I can't say how much the times vary. The server ran for about an hour at over 90% CPU with no slowdown that I saw. I had planned 12 hours and stopped early.
+
+## Where a small model might fit
+
+Chat isn't the only job. In a separate comparison, I gave models 48 short prompts to sort by type of request. [Qwen3.5 4B](https://huggingface.co/Qwen/Qwen3.5-4B) took about 0.86 seconds each and agreed with the majority of models on 46 of 48.
+
+The majority can be wrong, so that only shows agreement. But short prompts and tiny answers avoid both of the slow parts. So a small model is still a candidate for sorting requests, and only for that.
+
+If you compare models yourself, check the defaults too. I [found one setting that slowed some models down](/blog/local-llm-setting-test/).
+
+## Estimate your own machine first
+
+Without a graphics card, memory speed limits how fast a model can write. To write each token, the machine reads roughly the whole active model from memory. So you can work out an upper limit before you download anything:
+
+```text
+GB/s    = memory speed in MT/s x 8 x channels / 1000
+ceiling = GB/s / active model size in GB
+```
+
+Here's that limit for a 5.03 GB model file:
+
+| Memory | Channels | GB/s | Most tokens/s |
+|---|---|---|---|
+| DDR4-3200 | 1 | 25.6 | 5.1 |
+| DDR4-3200 | 2 | 51.2 | 10.2 |
+| DDR5-5600 | 1 | 44.8 | 8.9 |
+| DDR5-5600 | 2 | 89.6 | 17.8 |
+
+Real results are lower. In [one published test](https://msf.github.io/blogpost/local-llm-performance-framework13.html), a laptop with dual-channel DDR5-5600 ran that file on its integrated graphics at 13.41 tokens per second, about 75% of the limit.
+
+"Active" matters. Mixture-of-experts models use only part of their weights for each token, and gpt-oss-20b is one of them. Dividing by its full 12 GB would give a limit that's too low. It still needs the memory for the whole file, though.
+
+The estimate covers writing only. It says nothing about the reading wait, which was the bigger problem for my long paste.
+
+One memory module instead of two roughly halves the limit. On a Linux machine you own, this lists what's fitted:
+
+```bash
+sudo dmidecode -t 17
+```
+
+A used slot shows a `Size`, and an empty one shows `No Module Installed`. Two modules suggest dual channel but don't prove it, and the [dmidecode manual](https://manpages.debian.org/testing/dmidecode/dmidecode.8.en.html) warns that this data can be wrong.
+
 ## Try it with your own prompts
 
-You need an x64 Linux server with 16 GB of memory, most of it free, and about 13 GB of disk space. The commands assume Ubuntu. I checked these steps against the llama.cpp docs, but I haven't run this exact listing from start to finish. My own test used a different script with the same settings.
+You need an x64 Linux server with 16 GB of memory, most of it free, and about 13 GB of disk space. The commands assume Ubuntu. I haven't run this exact listing from start to finish. My own test used a different script with the same settings.
 
 **1. Install llama.cpp.** This uses a prebuilt CPU version, build b13793. Newer ones are on the [releases page](https://github.com/ggml-org/llama.cpp/releases).
 
@@ -157,27 +201,6 @@ python3 ask.py low first.txt second.txt
 python3 ask.py medium first.txt second.txt
 ```
 
-The speeds come from the `timings` object, which is described in the [llama-server docs](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md):
-
-| Field | Meaning |
-|---|---|
-| `cache_n` | Prompt tokens reused from before |
-| `prompt_n` | Prompt tokens it had to read |
-| `prompt_per_second` | Reading speed |
-| `predicted_n` | Tokens written, thinking included |
-| `predicted_per_second` | Writing speed |
+`prompt_per_second` is the reading speed and `predicted_per_second` is the writing speed, thinking included. `cache_n` counts prompt tokens reused from before, and `prompt_n` the ones it had to read. They come from the `timings` object in the [llama-server docs](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
 
 Restart the server before repeating a prompt. Otherwise, it reuses what it has already read and the second run looks faster than it is. Press `Ctrl+C` in the first terminal to stop it.
-
-## What this doesn't show
-
-- **Typical times.** I ran each question once per setting, so I can't say how much the numbers vary.
-- **Long-term behaviour.** The server ran for about an hour at over 90% CPU with no slowdown that I saw. I had planned 12 hours and stopped early.
-- **Other machines.** A graphics card, or a different processor, would give different numbers.
-- **Which model is smartest.** I noted errors, but I didn't grade the answers.
-
-## Where a small model might fit
-
-Chat isn't the only job. In a separate comparison, I gave models 48 short prompts to sort by type of request. [Qwen3.5 4B](https://huggingface.co/Qwen/Qwen3.5-4B) took about 0.86 seconds each and agreed with the majority of models on 46 of 48.
-
-That's agreement, not correctness, because the majority can be wrong. But short prompts and tiny answers avoid both of the slow parts. So a small model is still a candidate for sorting requests, and only for that.

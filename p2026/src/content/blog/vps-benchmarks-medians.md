@@ -154,7 +154,7 @@ Compare medians between machines, never single runs. Keep the spread next to the
 | 7-Zip 26.00 total | 19917 MIPS | 23% |
 | Blender 5.2.0, three scenes summed | 46.5 samples/min | 16% |
 
-Single-core scores stay fairly tight. Anything that uses every core swings much more, because that's where other tenants get in the way. 7-Zip's compression score alone moved 39% between runs.
+Single-core scores stay fairly tight. Anything that uses every core swings much more. Other tenants are a likely cause, but my Minecraft server was running too. 7-Zip's compression score alone moved 39% between runs.
 
 Here's why one run isn't enough. Months earlier, I ran Geekbench 6 once on the same VPS and got 1056 single-core and 2922 multi-core. Next to these medians, that suggests single-core got worse and multi-core got better. Maybe something changed, maybe not. With one run, there's no way to tell.
 
