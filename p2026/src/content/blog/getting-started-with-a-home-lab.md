@@ -8,7 +8,7 @@ topic: "home-lab"
 draft: false
 ---
 
-You have one spare mini PC or old laptop and a forum-length list of things to install. Start with the boring parts: a Git repo, DNS, remote access, names, and uptime checks. They make everything after them easier. Skip the platforms until a real problem asks for one. This is a suggested order, not the only one.
+On a spare mini PC or old laptop, set up five things first: a Git repo, DNS, remote access, names, and uptime checks. Kubernetes and clustering can wait.
 
 My setup today is a home server, a few mini PCs, and a small VPS in front for the public parts. Docker Compose runs the apps, and some of the mini PCs run Proxmox (a system for running virtual machines and containers) with small LXC containers. None of that is needed on day one.
 
@@ -16,20 +16,16 @@ You'll need a Linux machine with Docker and Compose installed. Throughout this p
 
 ## Step 1: A Git repo for configs
 
-**Why now:** every later step produces a file: `compose.yaml`, a Caddyfile, DNS settings. Make the repo first and every change is recorded from day one.
+Every later step produces a file, so make the repo first.
 
 ```bash
 mkdir -p ~/homelab && cd ~/homelab
 git init
 ```
 
-The repo on its own is already worth having. A bot that proposes updates is optional at the start.
-
-My Compose files live in Git, and image updates arrive as pull requests. If you want that too, [Renovate's docker-compose manager](https://docs.renovatebot.com/modules/manager/docker-compose/) matches `compose.yaml` by default, and [Dependabot supports Compose version updates](https://github.blog/changelog/2025-02-25-dependabot-version-updates-now-support-docker-compose-in-general-availability/) (but not Compose security updates). One catch: [Renovate only checks for upgrades when a tag looks like a version](https://docs.renovatebot.com/docker/). Pin real versions, not `:latest`.
-
 ## Step 2: DNS with AdGuard Home
 
-**Why now:** the names you add in step 4 depend on DNS. It's also the service to be most careful with, because when DNS stops, the internet looks down for everyone using it.
+The names you add in step 4 depend on DNS. It's also the service to be most careful with, because when DNS stops, the internet looks down for everyone using it.
 
 So with one box, start small. My suggestion: leave the router's DNS settings as they are, and don't point every device at a single resolver until a second one exists. Set AdGuard Home as the DNS server on one or two of your own devices first.
 
@@ -102,7 +98,7 @@ Two things have changed recently. [AdGuard Home v1.0.0](https://github.com/Adgua
 
 ## Step 3: Remote access with Tailscale
 
-**Why now:** once DNS works at home, you'll want to reach it and the admin UIs from outside, and to fix things while you're away. Tailscale puts your devices on one private network. I use it and have no inbound port forwards at home.
+I use Tailscale to reach things from outside, and I have no inbound port forwards at home. It puts your devices on one private network.
 
 The [free Personal plan](https://tailscale.com/pricing) allows up to 6 users and unlimited devices, for non-commercial use. Install Tailscale on the server and on the devices you carry, and sign in on each.
 
@@ -123,7 +119,7 @@ The trade-off: "no port forwards" now depends on Tailscale's hosted coordination
 
 ## Step 4: Names and HTTPS with Caddy
 
-**Why now:** by this point you're juggling several `host:port` addresses. I use Caddy as a reverse proxy, which gives each service a name and HTTPS. The minimal config from [Caddy's docs](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) is this:
+I use Caddy as a reverse proxy. It gives each service a name and HTTPS, so you can stop remembering `host:port` addresses. The minimal config from [Caddy's docs](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) is this:
 
 ```
 example.com {
@@ -141,7 +137,9 @@ The hard part is certificates, and there are [three main options](https://caddys
 
 ## Step 5: Uptime checks with Uptime Kuma
 
-**Why now:** with several services running, you want to hear that one stopped answering before someone else on the network tells you. I use Uptime Kuma for this. It's already in the compose file above. Open its Caddy name, or `http://192.168.1.10:3001` if you left the port line alone in step 4. Then add a separate monitor for DNS and for each service.
+I use Uptime Kuma to check that services still answer. You hear about a stopped one before someone else on the network tells you.
+
+It's already in the compose file above. Open its Caddy name, or `http://192.168.1.10:3001` if you left the port line alone in step 4. Then add a separate monitor for DNS and for each service.
 
 Stay on the [2.x line](https://github.com/louislam/uptime-kuma/releases). 3.0 is still in beta. Keep its data on a local disk or volume, because [NFS isn't supported](https://github.com/louislam/uptime-kuma).
 
@@ -149,9 +147,3 @@ Stay on the [2.x line](https://github.com/louislam/uptime-kuma/releases). 3.0 is
 
 - **Kubernetes:** it schedules work across many machines, and one mini PC isn't many machines.
 - **Clustering Proxmox nodes:** a cluster ties the nodes together. [It goes read-only when it loses quorum](https://pve.proxmox.com/wiki/Cluster_Manager), meaning too few nodes are online to outvote the rest. With two nodes, losing one is enough, unless you add a QDevice as a third vote. At this scale, standalone nodes are simpler. I don't cluster mine.
-- **A VPN mesh you wrote yourself:** you'd own key exchange, NAT traversal and DNS. Headscale is there if you want to host the control part yourself.
-- **Auto-updaters:** they change running services with no review and no record. The best-known one, [Watchtower, was archived in December 2025](https://github.com/containrrr/watchtower). AdGuard's v1.0 and Uptime Kuma's v2 migration are the kind of changes to read about before they land. I take updates as pull requests instead.
-
-## The case against starting with plumbing
-
-Plumbing isn't fun, and some people say to start with one app you actually care about. If plumbing first would kill your motivation, that's a real cost. The case for these five is that everything else sits on names, DNS and remote access.
